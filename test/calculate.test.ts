@@ -171,6 +171,7 @@ describe('required calculation cases', () => {
     const ledger = buildLedger(baseline(), char(), [a, b], all);
     expect(ledger.rows.map((r) => r.changeId)).toEqual(['A', 'B']);
     expect(ledger.total).toBe('+4');
+    expect(ledger.rows.map((r) => !!r.decisionReplaced)).toEqual([true, false]);
     expect(assess(a, { changes: [a, b], decisions: all }).state).toBe('new_510k_likely');
   });
 

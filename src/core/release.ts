@@ -17,6 +17,7 @@ export interface CombinedTotal {
   baselineId: string;
   characteristicId: string;
   characteristicName: string;
+  unit?: string;
   total: string | null;
   overLimit: boolean;
   changeIds: string[];
@@ -38,6 +39,12 @@ export interface ReleaseInput {
   decisions: Decision[];
 }
 
+const STATE_WORDS: Record<string, string> = {
+  draft: 'Draft', ready_for_decision: 'Ready for decision', held: 'Held', cannot_assess: 'Cannot assess',
+  documented_to_file: 'Documented to file', new_510k_likely: 'New 510(k) likely', more_evidence: 'More evidence needed',
+  out_of_date: 'Out of date', withdrawn: 'Withdrawn',
+};
+
 export function checkRelease(input: ReleaseInput): ReleaseResult {
   const blockers: ReleaseBlocker[] = [];
 
@@ -49,7 +56,7 @@ export function checkRelease(input: ReleaseInput): ReleaseResult {
         changeId: change.id,
         issueKey: change.issueKey,
         kind: 'not_ready',
-        message: `${change.issueKey ?? change.id} is "${assessment.state.replace(/_/g, ' ')}", not documented to file.`,
+        message: `${change.issueKey ?? change.id} is "${STATE_WORDS[assessment.state] ?? assessment.state}", not documented to file.`,
       });
     }
   }
@@ -92,6 +99,7 @@ export function checkRelease(input: ReleaseInput): ReleaseResult {
       baselineId,
       characteristicId,
       characteristicName: characteristic.name,
+      unit: characteristic.unit,
       total: ledger.total,
       overLimit,
       changeIds: releaseChanges.map((c) => c.id),
@@ -103,7 +111,7 @@ export function checkRelease(input: ReleaseInput): ReleaseResult {
           issueKey: c.issueKey,
           kind: overLimit ? 'combined_over_limit' : 'combined_no_limit',
           message: overLimit
-            ? `Together, changes to "${characteristic.name}" reach ${ledger.total} since clearance, past the company limit. Every reopened decision must be dealt with and recorded.`
+            ? `Together, changes to "${characteristic.name}" reach ${ledger.total}${characteristic.unit ? ' ' + characteristic.unit : ''} since clearance, past the company limit. Every reopened decision must be dealt with and recorded.`
             : `Together, changes to "${characteristic.name}" move it with no limit set in that direction.`,
         });
       }

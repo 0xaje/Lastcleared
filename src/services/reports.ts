@@ -66,7 +66,7 @@ export class ReportsService {
         ledger.rows.forEach((r, i) => {
           rows.push([
             b.deviceName, `${b.version}.${b.revision}`, c.name, c.unit ?? '', c.clearedValue, i + 1,
-            visible.has(r.changeId) ? r.issueKey ?? 'Past change' : 'Restricted', COUNT_WORDS[r.countReason] ?? r.countReason,
+            visible.has(r.changeId) ? r.issueKey ?? 'Past change' : 'Restricted', (COUNT_WORDS[r.countReason] ?? r.countReason) + (r.decisionReplaced ? ' (decision later replaced; still counts)' : ''),
             r.startingValue, r.newValue, r.step ?? '', r.runningTotal ?? '', r.overLimit ? 'Yes' : 'No', r.problem ?? '', r.isSample ? 'Fictional' : '',
           ]);
         });
@@ -127,7 +127,7 @@ export class ReportsService {
             to: r.newValue,
             step: r.step,
             runningTotal: r.runningTotal,
-            basis: COUNT_WORDS[r.countReason] ?? r.countReason,
+            basis: (COUNT_WORDS[r.countReason] ?? r.countReason) + (r.decisionReplaced ? ' (decision later replaced; still counts)' : ''),
             decision: d ? `${OUTCOME_TEXT[d.outcome]}: ${d.reason}` : 'No decision recorded',
           };
         }),
@@ -163,7 +163,7 @@ export class ReportsService {
       `<p><strong>${esc(r.notice)}</strong></p>` +
       table(['Device', '510(k) number', 'Cleared version', 'Cleared on', 'Baseline version'], [[r.deviceName, r.clearanceNumber ?? 'Not recorded', r.clearedVersion, r.clearedOn, r.baselineVersion]]) +
       r.characteristics.map((c) =>
-        `<h3>${esc(c.name)}</h3><p>Cleared ${esc(c.clearedValue)}${esc(c.unit ? ' ' + c.unit : '')}, now ${esc(c.currentValue)}${esc(c.unit ? ' ' + c.unit : '')}. Total since clearance: ${esc(c.total ?? 'not a number')}. Company limits: ${esc(c.limits)} (set by the company, not the FDA).</p>` +
+        `<h3>${esc(c.name)}</h3><p>Cleared ${esc(c.clearedValue)}${esc(c.unit ? ' ' + c.unit : '')}, now ${esc(c.currentValue)}${esc(c.unit ? ' ' + c.unit : '')}. ${c.total === null ? 'Not a number, so it cannot be added up: every change goes to a person.' : `Total since clearance: ${esc(c.total)}${esc(c.unit ? ' ' + c.unit : '')}. Company limits: ${esc(c.limits)} (set by the company, not the FDA).`}</p>` +
         (c.changes.length
           ? table(['Jira issue', 'From', 'To', 'Step', 'Running total', 'Counts because', 'Decision'], c.changes.map((x) => [x.issueKey, x.from, x.to, x.step ?? '', x.runningTotal ?? '', x.basis, x.decision]))
           : '<p>No counted changes.</p>'),

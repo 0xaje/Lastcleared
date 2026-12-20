@@ -568,7 +568,7 @@ function LedgerTab({ data }: { data: any }) {
                 {
                   key: 'why',
                   content:
-                    r.countReason === 'documented' ? 'Documented to file' : r.countReason === 'past_change' ? 'Past change' : r.countReason === 'shipped_without_decision' ? '⚠ Shipped without decision' : r.countReason,
+                    r.countReason === 'documented' ? (r.decisionReplaced ? 'Documented, later replaced (still counts)' : 'Documented to file') : r.countReason === 'past_change' ? 'Past change' : r.countReason === 'shipped_without_decision' ? '⚠ Shipped without decision' : r.countReason,
                 },
                 { key: 'from', content: withUnit(r.startingValue, unit) },
                 { key: 'to', content: withUnit(r.newValue, unit) },
@@ -865,7 +865,7 @@ function App() {
           <Box padding="space.200">{tab === 3 ? <ReopenedTab onChanged={load} /> : <Text>Open the Reopened tab to load it.</Text>}</Box>
         </TabPanel>
         <TabPanel>
-          <Box padding="space.200">{tab === 4 ? <ReleasesTab /> : <Text>Open the Releases tab to load it.</Text>}</Box>
+          <Box padding="space.200">{tab === 4 ? <ReleasesTab sampleLoaded={home.sampleLoaded} /> : <Text>Open the Releases tab to load it.</Text>}</Box>
         </TabPanel>
         <TabPanel>
           <Box padding="space.200">{tab === 5 ? <MissedWorkTab /> : <Text>Open the Missed work tab to load it.</Text>}</Box>

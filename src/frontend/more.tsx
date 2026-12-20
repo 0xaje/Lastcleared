@@ -223,10 +223,12 @@ export function BaselinePageButton({ device, page }: { device: any; page?: any }
 
 // ---------------- Releases ----------------
 
-export function ReleasesTab() {
+export function ReleasesTab({ sampleLoaded }: { sampleLoaded?: boolean }) {
   const [options, setOptions] = useState<any>(null);
   const [project, setProject] = useState<string | undefined>();
   const [version, setVersion] = useState<string | undefined>();
+  const [by, setBy] = useState<'version' | 'label'>(sampleLoaded ? 'label' : 'version');
+  const [label, setLabel] = useState(sampleLoaded ? 'lastcleared-sample' : '');
   const [result, setResult] = useState<any>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -235,7 +237,8 @@ export function ReleasesTab() {
     const r = await call('releaseOptions');
     if (!r.ok) return setError(r.error);
     setOptions(r.data);
-    if (r.data.projects?.length === 1) setProject(r.data.projects[0].key);
+    const preferred = r.data.projects?.find((p: any) => p.key === r.data.sampleProjectKey) ?? (r.data.projects?.length === 1 ? r.data.projects[0] : undefined);
+    if (preferred) setProject(preferred.key);
   }
   useEffect(() => {
     load();
@@ -249,7 +252,7 @@ export function ReleasesTab() {
   async function check() {
     setBusy(true);
     setError('');
-    const r = await call('releaseCheck', { projectKey: project, version });
+    const r = await call('releaseCheck', by === 'label' ? { projectKey: project, label } : { projectKey: project, version });
     setBusy(false);
     if (!r.ok) return setError(r.error);
     setResult(r.data);
@@ -258,22 +261,39 @@ export function ReleasesTab() {
   return (
     <Stack space="space.300">
       <Text>
-        Choose a Jira release (fix version). LastCleared checks every issue in it separately and all of its changes together. This works whether or not the workflow rule is installed.
+        Choose a Jira release (fix version), or a label. LastCleared checks every issue in it separately and all of its changes together. This works whether or not the workflow rule is installed.
       </Text>
+      <Inline space="space.100">
+        <Button appearance={by === 'version' ? 'primary' : 'default'} onClick={() => { setBy('version'); setResult(null); }}>
+          By release
+        </Button>
+        <Button appearance={by === 'label' ? 'primary' : 'default'} onClick={() => { setBy('label'); setResult(null); }}>
+          By label
+        </Button>
+      </Inline>
       <Inline space="space.200" alignBlock="end" shouldWrap>
+        <Box xcss={{ width: '260px' }}>
         <Stack space="space.050">
           <Label labelFor="rel-project">Project</Label>
-          <Select inputId="rel-project" options={projectOptions} value={projectOptions.find((o: any) => o.value === project)} onChange={(o: any) => { setProject(o?.value); setVersion(undefined); setResult(null); }} />
+          <Select inputId="rel-project" spacing="compact" placeholder="Choose a project" options={projectOptions} value={projectOptions.find((o: any) => o.value === project)} onChange={(o: any) => { setProject(o?.value); setVersion(undefined); setResult(null); }} />
         </Stack>
-        <Stack space="space.050">
-          <Label labelFor="rel-version">Release</Label>
-          <Select inputId="rel-version" options={versionOptions} value={versionOptions.find((o: any) => o.value === version)} onChange={(o: any) => { setVersion(o?.value); setResult(null); }} />
-        </Stack>
-        <Button appearance="primary" isDisabled={!project || !version || busy} onClick={check}>
+        </Box>
+        {by === 'version' ? (
+          <Stack space="space.050">
+            <Label labelFor="rel-version">Release</Label>
+            <Select inputId="rel-version" options={versionOptions} value={versionOptions.find((o: any) => o.value === version)} onChange={(o: any) => { setVersion(o?.value); setResult(null); }} />
+          </Stack>
+        ) : (
+          <Stack space="space.050">
+            <Label labelFor="rel-label">Label</Label>
+            <Textfield id="rel-label" value={label} onChange={(e: any) => { setLabel(e.target.value); setResult(null); }} />
+          </Stack>
+        )}
+        <Button appearance="primary" isDisabled={!project || (by === 'version' ? !version : !label) || busy} onClick={check}>
           Check release
         </Button>
       </Inline>
-      {project && !versions.length ? <Text color="color.text.subtle">This project has no releases (fix versions). Create one in Jira under Releases, then add issues to it.</Text> : null}
+      {by === 'version' && project && !versions.length ? <Text color="color.text.subtle">This project has no releases (fix versions). Create one in Jira under Releases, then add issues to it.</Text> : null}
       {busy ? <Busy what="Checking every change" /> : null}
       {error ? <ErrorMessage>{error}</ErrorMessage> : null}
       {result ? (
@@ -325,9 +345,12 @@ export function ReleasesTab() {
               <Heading as="h3" size="small">
                 All changes together
               </Heading>
+              <Text size="small" color="color.text.subtle">Counted changes only: held, draft and withdrawn changes do not count until a reviewer documents them.</Text>
               {result.combined.map((c: any) => (
                 <Text key={`${c.baselineId}-${c.characteristicId}`}>
-                  {`${c.characteristicName}: total since clearance ${c.total ?? 'not a number'}${c.overLimit ? ' — over the company limit' : ''}.`}
+                  {c.total === null
+                    ? `${c.characteristicName}: not a number, so it cannot be added up. Each change goes to a person.`
+                    : `${c.characteristicName}: total since clearance ${c.total}${c.unit ? ' ' + c.unit : ''}${c.overLimit ? ' — past the company limit, so every earlier decision on it was reopened for a reviewer' : ''}.`}
                 </Text>
               ))}
             </Stack>

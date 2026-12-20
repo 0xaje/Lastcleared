@@ -102,6 +102,8 @@ export interface LedgerRow {
   includedChangeIds: string[];
   overLimit: boolean;
   problem?: 'shipped_without_decision' | 'starting_value_mismatch' | 'invalid_number';
+  /** The decision that made it count was later replaced. The change still counts: the software really changed. */
+  decisionReplaced?: boolean;
   isSample?: boolean;
 }
 
@@ -146,6 +148,7 @@ export function buildLedger(
       runningTotal: null,
       includedChangeIds: [...included],
       overLimit: false,
+      decisionReplaced: !!(entry.countingDecision && entry.standingDecision && entry.standingDecision.id !== entry.countingDecision.id),
       isSample: entry.change.isSample,
     };
     if (entry.countReason === 'shipped_without_decision') row.problem = 'shipped_without_decision';

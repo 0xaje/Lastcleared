@@ -1,3 +1,4 @@
+import { K } from '../storage/repo';
 // Release view and workflow rule (CLAUDE.md 7G). Both use the same check from src/core/release.ts:
 // every change separately and all of them together. The release view works without the workflow rule.
 import { checkRelease, type ReleaseResult } from '../core/release';
@@ -65,19 +66,23 @@ export class ReleaseService {
     for (const p of projects.slice(0, 20)) {
       out.push({ ...p, versions: await this.svc.jira.projectVersions(p.key) });
     }
-    return { projects: out };
+    const sample: any = await this.svc.repo.kv.get(K.sample).catch(() => undefined);
+    return { projects: out, sampleProjectKey: sample?.projectKey as string | undefined };
   }
 
-  async check(input: { projectKey: string; version: string }) {
+  async check(input: { projectKey: string; version?: string; label?: string }) {
     const projectKey = String(input.projectKey ?? '');
     const version = String(input.version ?? '').trim();
+    const label = String(input.label ?? '').trim();
     if (!/^[A-Z][A-Z0-9_]{0,30}$/.test(projectKey)) throw new UserError('Choose a project.');
-    if (!version || version.length > 255) throw new UserError('Choose a release (fix version).');
+    if (label && !/^[^\s"]{1,255}$/.test(label)) throw new UserError('A Jira label has no spaces or quotes.');
+    if (!label && (!version || version.length > 255)) throw new UserError('Choose a release (fix version) or enter a label.');
+    const scope = label ? `labels = ${jqlString(label)}` : `fixVersion = ${jqlString(version)}`;
     // As the user: they only see issues they may see.
-    const issues = await this.svc.jira.searchAsUser(`project = ${jqlString(projectKey)} AND fixVersion = ${jqlString(version)} ORDER BY key ASC`, 200);
+    const issues = await this.svc.jira.searchAsUser(`project = ${jqlString(projectKey)} AND ${scope} ORDER BY key ASC`, 200);
     const s = await this.svc.repo.snapshot();
     const view = await releaseCheckFor(s, this.svc.repo, issues, this.svc.now());
-    return { projectKey, version, ...view };
+    return { projectKey, version: label ? `label ${label}` : version, ...view };
   }
 }
 
