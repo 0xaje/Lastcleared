@@ -62,6 +62,16 @@ export class MissedWorkService {
         const related = await this.graph.relatedWork(this.cloudId, info.id);
         report.teamworkGraph = status(related);
         report.teamworkGraphMessage = related.message;
+        // Some answers carry only the work item ID: look up the keys, as the user.
+        const noKey = related.items.filter((i) => !i.key && i.issueId).map((i) => i.issueId as string);
+        if (noKey.length) {
+          try {
+            const found = await this.svc.jira.searchAsUser(`id in (${noKey.slice(0, 50).join(',')})`, 50);
+            for (const item of related.items) if (!item.key) item.key = found.find((f) => f.id === item.issueId)?.key;
+          } catch {
+            // Keys could not be looked up; those items cannot be shown.
+          }
+        }
         for (const item of related.items) {
           const k = item.key;
           if (!k || assessedKeys.has(k) || k === key) continue;

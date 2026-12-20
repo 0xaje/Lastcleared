@@ -97,7 +97,7 @@ export class SetupService {
       const r = info?.id ? await this.graph.relatedWork(this.cloudId, info.id) : { status: 'error' as const, items: [], message: 'Issue not visible.' };
       items.push(
         r.status === 'error'
-          ? { id: 'twg', label: 'Teamwork Graph', state: 'needs_action', detail: `Teamwork Graph could not be checked: ${r.message ?? 'unknown error'}. Missed work falls back to Jira links, labelled as such.`, fix: 'Make sure the app was upgraded to its latest permissions (a site admin approves new scopes).' }
+          ? { id: 'twg', label: 'Teamwork Graph', state: 'needs_action', detail: `Teamwork Graph could not be checked: ${r.message ?? 'unknown error'}. Missed work falls back to Jira links, labelled as such.`, fix: 'If this says a permission or scope is missing, a site admin should approve the app\'s latest permissions. Otherwise Teamwork Graph (a Preview feature) may be unavailable on this site.' }
           : { id: 'twg', label: 'Teamwork Graph', state: 'ready', detail: `Answered for ${sample.issueKey}: ${r.status === 'found' ? `${r.items.length} connected item(s)` : 'no connected items visible to you'}.` },
       );
     }

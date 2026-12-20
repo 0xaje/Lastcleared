@@ -7,25 +7,75 @@ import type { GraphItem, GraphPort, GraphResult } from './ports';
 const PAGE = 25;
 const MAX_PAGES = 4;
 
+// One request, one alias per relation, because hierarchy edges do not say which relation they are.
 const HIERARCHY = `
-query LastClearedRelatedWork($id: ID!, $after: String) {
-  jiraWorkItemHierarchy(id: $id, kinds: [PARENT, CHILD, BLOCKS, BLOCKED_BY, LINKED], first: ${PAGE}, after: $after) {
-    edges { kind node { __typename ... on JiraWorkItem { id key summary webUrl } } }
-    pageInfo { hasNextPage endCursor }
+query lastcleared_relatedWork($id: ID!) {
+  parent: jiraWorkItemHierarchy(id: $id, kinds: [PARENT], first: ${PAGE}) {
+    edges { node { __typename ... on JiraWorkItem { id key summary webUrl } } }
+    pageInfo { hasNextPage }
+  }
+  child: jiraWorkItemHierarchy(id: $id, kinds: [CHILD], first: ${PAGE}) {
+    edges { node { __typename ... on JiraWorkItem { id key summary webUrl } } }
+    pageInfo { hasNextPage }
+  }
+  blocks: jiraWorkItemHierarchy(id: $id, kinds: [BLOCKS], first: ${PAGE}) {
+    edges { node { __typename ... on JiraWorkItem { id key summary webUrl } } }
+    pageInfo { hasNextPage }
+  }
+  blocked_by: jiraWorkItemHierarchy(id: $id, kinds: [BLOCKED_BY], first: ${PAGE}) {
+    edges { node { __typename ... on JiraWorkItem { id key summary webUrl } } }
+    pageInfo { hasNextPage }
+  }
+  linked: jiraWorkItemHierarchy(id: $id, kinds: [LINKED], first: ${PAGE}) {
+    edges { node { __typename ... on JiraWorkItem { id key summary webUrl } } }
+    pageInfo { hasNextPage }
   }
 }`;
 
-// Fallback with fewer fields, in case a field is not available on a site.
+// Fallback with the fields shown in Atlassian's own example, in case a field is not available on a site.
 const HIERARCHY_MIN = `
-query LastClearedRelatedWorkMin($id: ID!, $after: String) {
-  jiraWorkItemHierarchy(id: $id, kinds: [PARENT, CHILD, BLOCKS, BLOCKED_BY, LINKED], first: ${PAGE}, after: $after) {
-    edges { node { __typename ... on JiraWorkItem { id } } }
-    pageInfo { hasNextPage endCursor }
+query lastcleared_relatedWorkMin($id: ID!) {
+  parent: jiraWorkItemHierarchy(id: $id, kinds: [PARENT], first: ${PAGE}) {
+    edges { node { __typename ... on JiraWorkItem { id title } } }
+    pageInfo { hasNextPage }
+  }
+  child: jiraWorkItemHierarchy(id: $id, kinds: [CHILD], first: ${PAGE}) {
+    edges { node { __typename ... on JiraWorkItem { id title } } }
+    pageInfo { hasNextPage }
+  }
+  blocks: jiraWorkItemHierarchy(id: $id, kinds: [BLOCKS], first: ${PAGE}) {
+    edges { node { __typename ... on JiraWorkItem { id title } } }
+    pageInfo { hasNextPage }
+  }
+  blocked_by: jiraWorkItemHierarchy(id: $id, kinds: [BLOCKED_BY], first: ${PAGE}) {
+    edges { node { __typename ... on JiraWorkItem { id title } } }
+    pageInfo { hasNextPage }
+  }
+  linked: jiraWorkItemHierarchy(id: $id, kinds: [LINKED], first: ${PAGE}) {
+    edges { node { __typename ... on JiraWorkItem { id title } } }
+    pageInfo { hasNextPage }
+  }
+}`;
+
+// Same question without the relation filter, in case a site does not support filtering by kind.
+const HIERARCHY_ALL = `
+query lastcleared_relatedWorkAll($id: ID!) {
+  related: jiraWorkItemHierarchy(id: $id, first: ${PAGE}) {
+    edges { node { __typename ... on JiraWorkItem { id key summary webUrl } } }
+    pageInfo { hasNextPage }
+  }
+}`;
+
+const HIERARCHY_ALL_MIN = `
+query lastcleared_relatedWorkAllMin($id: ID!) {
+  related: jiraWorkItemHierarchy(id: $id) {
+    edges { node { __typename ... on JiraWorkItem { id title } } }
+    pageInfo { hasNextPage }
   }
 }`;
 
 const DEV = `
-query LastClearedDevWork($id: ID!, $after: String) {
+query lastcleared_devWork($id: ID!, $after: String) {
   jiraWorkItemDevelopmentArtifacts(id: $id, first: ${PAGE}, after: $after) {
     edges { node { __typename
       ... on ExternalPullRequest { id title }
@@ -37,7 +87,7 @@ query LastClearedDevWork($id: ID!, $after: String) {
 }`;
 
 const DEV_MIN = `
-query LastClearedDevWorkMin($id: ID!, $after: String) {
+query lastcleared_devWorkMin($id: ID!, $after: String) {
   jiraWorkItemDevelopmentArtifacts(id: $id, first: ${PAGE}, after: $after) {
     edges { node { __typename } }
     pageInfo { hasNextPage endCursor }
@@ -74,8 +124,28 @@ async function run(query: string, field: string, id: string, map: (edge: any) =>
 }
 
 const KIND_WORDS: Record<string, string> = {
-  PARENT: 'parent', CHILD: 'child', BLOCKS: 'blocks', BLOCKED_BY: 'blocked by', LINKED: 'linked',
+  parent: 'parent', child: 'child', blocks: 'blocks', blocked_by: 'blocked by', linked: 'linked', related: 'connected',
 };
+
+async function runHierarchy(query: string, id: string): Promise<GraphResult> {
+  const res = await api.asUser().requestTeamworkGraph(query, { id });
+  if (!res.ok) return { status: 'error', items: [], message: `Teamwork Graph answered ${res.status}.` };
+  const body: any = await res.json();
+  if (body?.errors?.length) {
+    return { status: 'error', items: [], message: String(body.errors[0]?.message ?? 'Teamwork Graph returned an error.').slice(0, 200) };
+  }
+  const items: GraphItem[] = [];
+  let more = false;
+  for (const [alias, word] of Object.entries(KIND_WORDS)) {
+    const conn = body?.data?.[alias];
+    if (conn?.pageInfo?.hasNextPage) more = true;
+    for (const edge of conn?.edges ?? []) {
+      const item = mapWorkItem({ ...edge, kind: word });
+      if (item) items.push(item);
+    }
+  }
+  return { status: items.length ? 'found' : 'none', items, message: more ? 'Only the first 25 items of each relation are shown.' : undefined };
+}
 
 function mapWorkItem(edge: any): GraphItem | null {
   const n = edge?.node;
@@ -83,8 +153,8 @@ function mapWorkItem(edge: any): GraphItem | null {
   return {
     key: n.key ?? undefined,
     issueId: issueIdFromAri(n.id),
-    title: n.summary ?? n.key ?? 'Work item',
-    kind: KIND_WORDS[edge.kind] ?? 'related',
+    title: n.summary ?? n.title ?? n.key ?? 'Work item',
+    kind: edge.kind ?? 'related',
     url: n.webUrl ?? undefined,
   };
 }
@@ -116,8 +186,20 @@ async function withFallback(primary: string, minimal: string, field: string, id:
 }
 
 export const forgeGraph: GraphPort = {
-  relatedWork: (cloudId, issueId) =>
-    withFallback(HIERARCHY, HIERARCHY_MIN, 'jiraWorkItemHierarchy', workItemAri(cloudId, issueId), mapWorkItem),
+  async relatedWork(cloudId, issueId) {
+    const id = workItemAri(cloudId, issueId);
+    try {
+      let firstError: GraphResult | undefined;
+      for (const query of [HIERARCHY, HIERARCHY_MIN, HIERARCHY_ALL, HIERARCHY_ALL_MIN]) {
+        const r = await runHierarchy(query, id);
+        if (r.status !== 'error') return r;
+        firstError = firstError ?? r;
+      }
+      return firstError!;
+    } catch (e) {
+      return { status: 'error', items: [], message: e instanceof Error ? e.message.slice(0, 200) : 'Teamwork Graph could not be reached.' };
+    }
+  },
   developmentWork: (cloudId, issueId) =>
     withFallback(DEV, DEV_MIN, 'jiraWorkItemDevelopmentArtifacts', workItemAri(cloudId, issueId), mapDev),
 };
