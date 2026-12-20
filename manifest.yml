@@ -1,0 +1,21 @@
+modules:
+  jira:issuePanel:
+    - key: lastcleared-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      render: native
+      title: LastCleared
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  function:
+    - key: resolver
+      handler: index.handler
+resources:
+  - key: main
+    path: src/frontend/index.jsx
+app:
+  runtime:
+    name: nodejs26.x
+    memoryMB: 256
+    architecture: arm64
+  id: ari:cloud:ecosystem::app/bd183020-2d8b-4a70-9a07-065b113c932c
