@@ -96,9 +96,25 @@ export class Repo {
     return { ...DEFAULT_SETTINGS, ...(s ?? {}) };
   }
 
+  private markerCache?: Promise<Map<string, number>>;
+
+  /** All ledger-version markers, read once per request (one storage query instead of one per change). */
+  private markerCounts(): Promise<Map<string, number>> {
+    if (!this.markerCache) {
+      this.markerCache = this.kv.list<number>('lv:').then((entries) => {
+        const counts = new Map<string, number>();
+        for (const e of entries) {
+          const prefix = e.key.slice(0, e.key.lastIndexOf(':') + 1);
+          counts.set(prefix, (counts.get(prefix) ?? 0) + 1);
+        }
+        return counts;
+      });
+    }
+    return this.markerCache;
+  }
+
   async ledgerVersion(baselineId: string, characteristicId: string): Promise<number> {
-    const markers = await this.kv.list<number>(K.ledgerPrefix(baselineId, characteristicId));
-    return markers.length;
+    return (await this.markerCounts()).get(K.ledgerPrefix(baselineId, characteristicId)) ?? 0;
   }
 
   /**
@@ -106,6 +122,8 @@ export class Repo {
    * so two changes saved at the same moment cannot both use the same starting value.
    */
   async claimLedgerVersion(baselineId: string, characteristicId: string, expected: number): Promise<boolean> {
+    // Always re-read after a claim attempt, whatever the result.
+    this.markerCache = undefined;
     return this.kv.create(K.ledgerMarker(baselineId, characteristicId, expected + 1), expected + 1);
   }
 

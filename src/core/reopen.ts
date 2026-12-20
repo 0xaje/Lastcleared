@@ -27,7 +27,8 @@ export function planReopens(assessment: Assessment, change: Change, existing: Re
       (e) =>
         e.decisionChangeId === target.decisionChangeId &&
         e.causedByChangeId === change.id &&
-        e.causedByChangeRevision === change.revision,
+        // Answered for this revision, or still open from any revision (it is carried forward).
+        (e.causedByChangeRevision === change.revision || e.result === undefined),
     );
     if (already) continue;
     out.push({
@@ -40,6 +41,26 @@ export function planReopens(assessment: Assessment, change: Change, existing: Re
     });
   }
   return out;
+}
+
+/**
+ * Open reopen requests from an earlier revision of the causing change that still apply after an edit.
+ * They are carried forward to the new revision, so the reviewer answers one request, not two.
+ */
+export function reopensToCarry(openEvents: ReopenEvent[], change: Change, assessment: Assessment): ReopenEvent[] {
+  if (change.lifecycle !== 'submitted') return [];
+  return openEvents
+    .filter(
+      (e) =>
+        e.result === undefined &&
+        e.causedByChangeId === change.id &&
+        e.causedByChangeRevision !== change.revision &&
+        assessment.decisionsToReopen.some((t) => t.decisionChangeId === e.decisionChangeId),
+    )
+    .map((e) => {
+      const target = assessment.decisionsToReopen.find((t) => t.decisionChangeId === e.decisionChangeId)!;
+      return { ...e, causedByChangeRevision: change.revision, cause: target.cause, totalAtOpen: assessment.total };
+    });
 }
 
 export interface CloseReopen {

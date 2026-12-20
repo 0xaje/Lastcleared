@@ -12,7 +12,7 @@ import {
   QUESTION_SET_VERSION,
   QUESTION_SOURCE_URL,
 } from '../core/questions';
-import { baselineChangeReopens, checkResolve, planReopens, reopensToClose } from '../core/reopen';
+import { baselineChangeReopens, checkResolve, planReopens, reopensToCarry, reopensToClose } from '../core/reopen';
 import type {
   ActivityEvent,
   AnswerValue,
@@ -258,7 +258,7 @@ export class LastClearedService {
     const causingCharacteristic = causing ? findCharacteristic(baseline, causing.characteristicId) : undefined;
     let whatChanged = '';
     if (e.cause === 'limit_crossed') {
-      whatChanged = `The total for "${characteristic?.name ?? 'this characteristic'}" would reach ${e.totalAtOpen ?? '?'}${characteristic?.unit ? ' ' + characteristic.unit : ''}, past the company limit. This decision was made when the total was ${decision?.totalAtDecision ?? '?'}.`;
+      whatChanged = `The total for "${characteristic?.name ?? 'this characteristic'}" would reach ${e.totalAtOpen ?? '?'}${characteristic?.unit ? ' ' + characteristic.unit : ''}, past the company limit. This decision was made when the total was ${decision?.totalAtDecision ?? '?'}${characteristic?.unit ? ' ' + characteristic.unit : ''}.`;
     } else if (e.cause === 'reasoning_affected') {
       whatChanged = `This decision relied on "${causingCharacteristic?.name ?? 'another characteristic'}", which ${causing?.issueKey ?? 'a new change'} changes from ${causing?.startingValue ?? '?'} to ${causing?.newValue ?? '?'}.`;
     } else {
@@ -380,6 +380,9 @@ export class LastClearedService {
       ops.push(Repo.activityOp({ ...this.activity('reopen.opened', event.decisionId, undefined, event) }));
     }
     const open = s.reopens.filter((e) => e.causedByChangeId === change.id && e.result === undefined);
+    for (const carried of reopensToCarry(open, change, assessment)) {
+      ops.push({ type: 'set', key: K.reopen(carried.id), value: carried });
+    }
     for (const close of reopensToClose(open, change, assessment)) {
       const old = open.find((e) => e.id === close.eventId)!;
       const updated: ReopenEvent = {

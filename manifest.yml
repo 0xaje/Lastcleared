@@ -1,18 +1,33 @@
 modules:
   jira:issuePanel:
     - key: lastcleared-issue-panel
-      resource: main
+      resource: issue-panel
       resolver:
         function: resolver
       render: native
       title: LastCleared
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:globalPage:
+    - key: lastcleared-global-page
+      resource: global-page
+      resolver:
+        function: resolver
+      render: native
+      title: LastCleared
   function:
     - key: resolver
       handler: index.handler
 resources:
-  - key: main
-    path: src/frontend/index.jsx
+  - key: issue-panel
+    path: src/frontend/issue-panel.tsx
+  - key: global-page
+    path: src/frontend/global-page.tsx
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
 app:
   runtime:
     name: nodejs26.x

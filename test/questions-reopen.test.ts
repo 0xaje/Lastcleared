@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { ALL_QUESTIONS, evaluateQuestions, OTHER_FACTOR_QUESTIONS } from '../src/core/questions';
 import type { AnswerValue, QuestionAnswer, ReopenEvent } from '../src/core/types';
 import { assess, baseline, change, char, cleanAnswers, documented } from './helpers';
-import { baselineChangeReopens, checkResolve, planReopens, reopensToClose } from '../src/core/reopen';
+import { baselineChangeReopens, checkResolve, planReopens, reopensToCarry, reopensToClose } from '../src/core/reopen';
 import { checkDecision } from '../src/core/decisions';
 
 function answers(map: Record<string, AnswerValue>, reason = 'Because'): QuestionAnswer[] {
@@ -109,10 +109,16 @@ describe('reopened decisions', () => {
     expect(first).toHaveLength(1);
     const events: ReopenEvent[] = first.map((p) => ({ id: 'e1', openedAt: 'now', ...p }));
     expect(planReopens(r, c, events)).toHaveLength(0);
-    // After an edit (a new revision) it can reopen again.
+    // After an edit (a new revision) a still-open request is carried forward, not duplicated.
     const edited = { ...c, revision: 2, newValue: '12' };
     const r2 = assess(edited, { baseline: baseline(chars), changes: [g, edited], decisions: [gDecision], events });
-    expect(planReopens(r2, edited, events)).toHaveLength(1);
+    expect(planReopens(r2, edited, events)).toHaveLength(0);
+    const carried = reopensToCarry(events, edited, r2);
+    expect(carried).toHaveLength(1);
+    expect(carried[0].causedByChangeRevision).toBe(2);
+    // If the earlier request was already answered, the edit reopens the decision again.
+    const answered = events.map((e) => ({ ...e, result: 'reaffirmed' as const, resultReason: 'checked', resolvedBy: 'r', resolvedAt: 'now' }));
+    expect(planReopens(r2, edited, answered)).toHaveLength(1);
   });
 
   it('once every reopen is dealt with, the change is no longer held for it', () => {

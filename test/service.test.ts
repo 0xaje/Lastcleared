@@ -192,6 +192,33 @@ describe('sample data', () => {
   });
 });
 
+describe('editing the held sample change C to 15 s', () => {
+  it('closes the limit reopens, carries the reasoning reopen forward once, and is decidable after reaffirming', async () => {
+    const jira = new FakeJira('admin');
+    const s = svc('admin', jira);
+    await loadSample(s, 'DEV');
+    const keyC = jira.created[2];
+    const snap = await s.repo.snapshot();
+    const c = snap.changes.find((x) => x.id === 'sample-change-C')!;
+    const v = await s.repo.ledgerVersion(c.baselineId, c.characteristicId);
+    const edited = await s.saveChange({
+      issueKey: keyC, changeId: c.id, baselineId: c.baselineId, characteristicId: c.characteristicId,
+      newValue: '15', startingValue: c.startingValue, ledgerVersion: v, answers: c.answers, submit: true,
+    });
+    expect(edited.assessment.total).toBe('+5');
+    const open = edited.reopensCaused.filter((r) => r.isOpen);
+    expect(open).toHaveLength(1);
+    expect(open[0].event.cause).toBe('reasoning_affected');
+    expect(open[0].event.causedByChangeRevision).toBe(2);
+    expect(edited.reopensCaused.filter((r) => r.event.result === 'closed_no_longer_applies')).toHaveLength(2);
+    expect(edited.assessment.state).toBe('held');
+
+    await s.resolveReopen({ eventId: open[0].event.id, result: 'reaffirmed', reason: 'Trend display is unaffected at 15 s.' });
+    const after = await s.changeView(await s.repo.snapshot(), (await s.repo.snapshot()).changes.find((x) => x.id === c.id)!);
+    expect(after.assessment.state).toBe('ready_for_decision');
+  });
+});
+
 describe('what-if', () => {
   it('saves nothing and gives the same numbers as the calculation', async () => {
     await setupBaseline();
