@@ -45,6 +45,29 @@ export interface CommentRecord {
   postedAt: string;
 }
 
+/** A Confluence page the app created, with the version it wrote, so later edits can be detected. */
+export interface PageRecord {
+  subjectId: string; // decision id, or device id for baseline pages
+  kind: 'decision' | 'baseline';
+  pageId: string;
+  version: number;
+  title: string;
+  url?: string;
+  issueKey?: string;
+  issueLinked?: boolean;
+  createdAt: string;
+  createdBy: string;
+  isSample?: boolean;
+}
+
+export interface DailyRun {
+  at: string;
+  commentsPosted: number;
+  problemsFound: number;
+  shippedFound: number;
+  error?: string;
+}
+
 export interface Snapshot {
   baselines: Baseline[];
   changes: Change[];
@@ -65,6 +88,9 @@ export const K = {
     `lv:${baselineId}:${characteristicId}:${String(n).padStart(8, '0')}`,
   ledgerPrefix: (baselineId: string, characteristicId: string) => `lv:${baselineId}:${characteristicId}:`,
   comment: (issueKey: string, problem: string) => `cm:${issueKey}:${problem}`,
+  decisionRecord: (decisionId: string) => `cf:${decisionId}`,
+  baselinePage: (deviceId: string) => `cp:${deviceId}`,
+  dailyRun: 'daily-run',
   settings: 'settings',
   sample: 'sample-manifest',
 };
@@ -125,6 +151,11 @@ export class Repo {
     // Always re-read after a claim attempt, whatever the result.
     this.markerCache = undefined;
     return this.kv.create(K.ledgerMarker(baselineId, characteristicId, expected + 1), expected + 1);
+  }
+
+  async pageRecords(): Promise<PageRecord[]> {
+    const [d, b] = await Promise.all([this.kv.list<PageRecord>('cf:'), this.kv.list<PageRecord>('cp:')]);
+    return [...d, ...b].map((e) => e.value);
   }
 
   async activity(limit = 200): Promise<ActivityEvent[]> {

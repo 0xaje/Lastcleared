@@ -15,6 +15,7 @@ type Requester = ReturnType<typeof api.asUser> | ReturnType<typeof api.asApp>;
 function toIssue(raw: any): IssueInfo {
   const f = raw?.fields ?? {};
   return {
+    id: raw.id ? String(raw.id) : undefined,
     key: raw.key,
     summary: f.summary ?? '',
     status: f.status?.name ?? '',
@@ -95,6 +96,49 @@ export const forgeJira: JiraPort = {
   visibleIssues: (keys) => byKeys(api.asUser(), keys),
   issuesAsApp: (keys) => byKeys(api.asApp(), keys),
   searchAsUser: (jql, max) => search(api.asUser(), jql, max),
+  searchAsApp: (jql, max) => search(api.asApp(), jql, max),
+
+  async relatedIssues(issueKey) {
+    if (!isIssueKey(issueKey)) return [];
+    const res = await api.asUser().requestJira(route`/rest/api/3/issue/${issueKey}?fields=parent,subtasks,issuelinks`);
+    if (!res.ok) throw new Error(`Could not read links for the issue (${res.status})`);
+    const f: any = ((await res.json()) as any)?.fields ?? {};
+    const out: Array<{ key: string; relation: string }> = [];
+    if (f.parent?.key) out.push({ key: f.parent.key, relation: 'parent' });
+    for (const s of f.subtasks ?? []) if (s?.key) out.push({ key: s.key, relation: 'child' });
+    for (const l of f.issuelinks ?? []) {
+      if (l.outwardIssue?.key) out.push({ key: l.outwardIssue.key, relation: l.type?.outward ?? 'linked' });
+      if (l.inwardIssue?.key) out.push({ key: l.inwardIssue.key, relation: l.type?.inward ?? 'linked' });
+    }
+    return out;
+  },
+
+  async siteUrl() {
+    const res = await api.asApp().requestJira(route`/rest/api/3/serverInfo`);
+    if (!res.ok) return null;
+    const data: any = await res.json();
+    return typeof data?.baseUrl === 'string' ? data.baseUrl.replace(/\/$/, '') : null;
+  },
+
+  async projectVersions(projectKey) {
+    if (!/^[A-Z][A-Z0-9_]{0,30}$/.test(projectKey)) return [];
+    const res = await api.asUser().requestJira(route`/rest/api/3/project/${projectKey}/versions`);
+    if (!res.ok) return [];
+    const data: any = await res.json();
+    return (Array.isArray(data) ? data : [])
+      .map((v: any) => ({ id: String(v.id), name: String(v.name), released: Boolean(v.released) }))
+      .reverse();
+  },
+
+  async addRemoteLink(issueKey, url, title, globalId) {
+    if (!isIssueKey(issueKey)) return;
+    const res = await api.asApp().requestJira(route`/rest/api/3/issue/${issueKey}/remotelink`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ globalId, object: { url, title: title.slice(0, 255) } }),
+    });
+    if (!res.ok) throw new Error(`Could not link the record to the issue (${res.status})`);
+  },
 
   async projects(): Promise<ProjectInfo[]> {
     const res = await api.asUser().requestJira(route`/rest/api/3/project/search?maxResults=100&orderBy=name`);

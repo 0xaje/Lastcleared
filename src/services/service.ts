@@ -112,8 +112,8 @@ export class LastClearedService {
   readonly repo: Repo;
   readonly jira: JiraPort;
   readonly actor: Actor;
-  private readonly now: () => string;
-  private readonly newId: () => string;
+  readonly now: () => string;
+  readonly newId: () => string;
   private adminCache?: boolean;
 
   constructor(deps: Deps) {
@@ -149,17 +149,17 @@ export class LastClearedService {
     };
   }
 
-  private async requireReviewer(settings?: Settings) {
+  async requireReviewer(settings?: Settings) {
     if (!(await this.isReviewer(settings))) {
       throw new UserError('Only named reviewers can do this. Ask a Jira admin to add you under Settings.', 'forbidden');
     }
   }
 
-  private async requireAdmin() {
+  async requireAdmin() {
     if (!(await this.isAdmin())) throw new UserError('Only Jira admins can change LastCleared settings.', 'forbidden');
   }
 
-  private activity(type: string, subjectId: string, before?: unknown, after?: unknown): ActivityEvent {
+  activity(type: string, subjectId: string, before?: unknown, after?: unknown): ActivityEvent {
     return {
       id: this.newId(),
       type,
@@ -532,6 +532,7 @@ export class LastClearedService {
     const now = this.now();
     const updated: ReopenEvent = { ...event, result: input.result, resultReason: reason, resolvedBy: this.actor.accountId, resolvedAt: now };
     const ops: TxOp[] = [{ type: 'set', key: K.reopen(event.id), value: updated }];
+    let replacementDecisionId: string | undefined;
     if (input.result === 'replaced') {
       if (!input.newOutcome || !OUTCOMES.includes(input.newOutcome)) throw new UserError('Choose the outcome of the new decision.');
       const old = s.decisions.find((d) => d.id === event.decisionId);
@@ -550,13 +551,14 @@ export class LastClearedService {
         replacesDecisionId: effectiveDecision(change.id, s.decisions)?.id ?? old.id,
         isSample: change.isSample,
       };
+      replacementDecisionId = replacement.id;
       ops.push({ type: 'set', key: K.decision(replacement.id), value: replacement });
       ops.push(Repo.activityOp(this.activity('decision.replaced', change.id, old, replacement)));
     } else {
       ops.push(Repo.activityOp(this.activity('decision.reaffirmed', event.decisionChangeId, undefined, updated)));
     }
     await transactChunked(this.repo.kv, ops);
-    return this.reopenView(await this.repo.snapshot(), updated);
+    return { ...this.reopenView(await this.repo.snapshot(), updated), replacementDecisionId };
   }
 
   // ---------- what-if ----------

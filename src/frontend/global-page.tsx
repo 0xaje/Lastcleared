@@ -28,6 +28,7 @@ import ForgeReconciler, {
 } from '@forge/react';
 import { mainReason, NO_PATIENT_DATA, REOPEN_CAUSE_TEXT, withUnit } from '../ui/text';
 import { call, cardStyle, ErrorBox, ReopenCard, SampleBadge, StateLozenge } from './common';
+import { BaselinePageButton, MissedWorkTab, PastChangesPanel, ReleasesTab, ReportsTab, SetupCheck } from './more';
 
 const SENSITIVITY_OPTIONS = [
   { value: 'standard', label: 'Standard' },
@@ -365,7 +366,26 @@ function BaselineForm({ device, newClearance, onDone, onCancel }: { device?: any
 
 function DevicesTab({ data, reload }: { data: any; reload: () => void }) {
   const [editing, setEditing] = useState<{ device?: any; newClearance?: boolean } | null>(null);
+  const [pastFor, setPastFor] = useState<any>(null);
+  const [pages, setPages] = useState<Record<string, any>>({});
   const canEdit = data.isReviewer;
+  useEffect(() => {
+    call<any[]>('baselinePages').then((r) => {
+      if (r.ok) setPages(Object.fromEntries((r.data || []).map((p: any) => [p.subjectId, p])));
+    });
+  }, []);
+  if (pastFor) {
+    return (
+      <PastChangesPanel
+        device={pastFor}
+        onDone={() => {
+          setPastFor(null);
+          reload();
+        }}
+        onCancel={() => setPastFor(null)}
+      />
+    );
+  }
   if (editing) {
     return (
       <BaselineForm
@@ -434,13 +454,15 @@ function DevicesTab({ data, reload }: { data: any; reload: () => void }) {
               }))}
             />
             {canEdit ? (
-              <Inline space="space.100">
+              <Inline space="space.100" shouldWrap>
                 <Button onClick={() => setEditing({ device: d })}>Correct baseline</Button>
+                <Button onClick={() => setPastFor(d)}>Add past changes</Button>
                 <Button appearance="subtle" onClick={() => setEditing({ device: d, newClearance: true })}>
                   Record a new FDA clearance
                 </Button>
               </Inline>
             ) : null}
+            {canEdit ? <BaselinePageButton device={d} page={pages[d.deviceId]} /> : null}
           </Stack>
         </Box>
       ))}
@@ -546,7 +568,7 @@ function LedgerTab({ data }: { data: any }) {
                 {
                   key: 'why',
                   content:
-                    r.countReason === 'documented' ? 'Documented to file' : r.countReason === 'past_change' ? 'Past change' : r.countReason === 'shipped' ? '⚠ Shipped without decision' : r.countReason,
+                    r.countReason === 'documented' ? 'Documented to file' : r.countReason === 'past_change' ? 'Past change' : r.countReason === 'shipped_without_decision' ? '⚠ Shipped without decision' : r.countReason,
                 },
                 { key: 'from', content: withUnit(r.startingValue, unit) },
                 { key: 'to', content: withUnit(r.newValue, unit) },
@@ -672,6 +694,7 @@ function SettingsTab({ home, reload }: { home: any; reload: () => void }) {
 
   return (
     <Stack space="space.300">
+      <SetupCheck />
       <Text>
         You are signed in as {data.isAdmin ? 'a Jira admin' : 'a Jira user'}
         {data.isReviewer ? ' and can act as a reviewer' : ''}.
@@ -820,6 +843,9 @@ function App() {
           <Tab>Devices</Tab>
           <Tab>Ledger</Tab>
           <Tab>{openCount ? `Reopened (${openCount})` : 'Reopened'}</Tab>
+          <Tab>Releases</Tab>
+          <Tab>Missed work</Tab>
+          <Tab>Reports</Tab>
           <Tab>Settings</Tab>
         </TabList>
         <TabPanel>
@@ -839,7 +865,16 @@ function App() {
           <Box padding="space.200">{tab === 3 ? <ReopenedTab onChanged={load} /> : <Text>Open the Reopened tab to load it.</Text>}</Box>
         </TabPanel>
         <TabPanel>
-          <Box padding="space.200">{tab === 4 ? <SettingsTab home={home} reload={load} /> : <Text>Open the Settings tab to load it.</Text>}</Box>
+          <Box padding="space.200">{tab === 4 ? <ReleasesTab /> : <Text>Open the Releases tab to load it.</Text>}</Box>
+        </TabPanel>
+        <TabPanel>
+          <Box padding="space.200">{tab === 5 ? <MissedWorkTab /> : <Text>Open the Missed work tab to load it.</Text>}</Box>
+        </TabPanel>
+        <TabPanel>
+          <Box padding="space.200">{tab === 6 ? <ReportsTab home={home} /> : <Text>Open the Reports tab to load it.</Text>}</Box>
+        </TabPanel>
+        <TabPanel>
+          <Box padding="space.200">{tab === 7 ? <SettingsTab home={home} reload={load} /> : <Text>Open the Settings tab to load it.</Text>}</Box>
         </TabPanel>
       </Tabs>
     </Stack>

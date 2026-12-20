@@ -9,6 +9,7 @@ import ForgeReconciler, {
   Inline,
   Label,
   Link,
+  Lozenge,
   RadioGroup,
   SectionMessage,
   Select,
@@ -18,8 +19,9 @@ import ForgeReconciler, {
   TextArea,
   Textfield,
 } from '@forge/react';
+import { rovo } from '@forge/bridge';
 import { evaluateQuestions, describeQuestionStatus } from '../core/questions';
-import { NO_PATIENT_DATA, withUnit } from '../ui/text';
+import { NO_PATIENT_DATA, sortedReasons, STATE_LABEL, withUnit } from '../ui/text';
 import { Assessment, call, cardStyle, DecisionForm, DecisionHistory, ErrorBox, ReopenCard } from './common';
 
 type Answer = { questionId: string; answer: 'yes' | 'no' | 'not_sure'; reason: string };
@@ -190,6 +192,156 @@ function ChangeForm({ data, editing, onDone, onCancel }: { data: any; editing?: 
   );
 }
 
+const RECORD_TEXT: Record<string, { text: string; appearance: any }> = {
+  ok: { text: '✓ Record matches', appearance: 'success' },
+  edited: { text: '⚠ Edited in Confluence', appearance: 'moved' },
+  missing: { text: '✗ Record missing', appearance: 'removed' },
+  could_not_check: { text: '? Could not check', appearance: 'default' },
+  not_created: { text: 'No Confluence record', appearance: 'default' },
+};
+
+function RecordStatus({ decisions, records, canCreate, onChanged }: { decisions: any[]; records: Record<string, any>; canCreate: boolean; onChanged: () => void }) {
+  const [busy, setBusy] = useState('');
+  const [error, setError] = useState('');
+  if (!(decisions || []).length) return null;
+  return (
+    <Stack space="space.050">
+      <Text weight="semibold">Confluence decision records</Text>
+      {[...decisions].reverse().map((d: any) => {
+        const r = records?.[d.id] ?? { state: 'not_created' };
+        const look = RECORD_TEXT[r.state] ?? RECORD_TEXT.could_not_check;
+        return (
+          <Inline key={d.id} space="space.100" alignBlock="center" shouldWrap>
+            <Text size="small">{d.decidedAt.slice(0, 10)}</Text>
+            <Lozenge appearance={look.appearance}>{look.text}</Lozenge>
+            {r.url ? (
+              <Link href={r.url} openNewTab>
+                Open record
+              </Link>
+            ) : null}
+            {r.state === 'edited' ? <Text size="small">{`Version ${r.version} was written; the page is now version ${r.liveVersion}. The decision in LastCleared is unchanged.`}</Text> : null}
+            {canCreate && (r.state === 'not_created' || r.state === 'missing') ? (
+              <Button
+                appearance="subtle"
+                isDisabled={!!busy}
+                onClick={async () => {
+                  setBusy(d.id);
+                  setError('');
+                  const res = await call<any>('createDecisionRecord', { decisionId: d.id });
+                  setBusy('');
+                  if (!res.ok) return setError(res.error);
+                  if (res.data && res.data.ok === false) return setError(res.data.error);
+                  onChanged();
+                }}
+              >
+                Create Confluence record
+              </Button>
+            ) : null}
+            {busy === d.id ? <Spinner label="Creating record" /> : null}
+          </Inline>
+        );
+      })}
+      {error ? <ErrorMessage>{error}</ErrorMessage> : null}
+    </Stack>
+  );
+}
+
+function WhatIf({ devices }: { devices: any[] }) {
+  const options = devices.flatMap((d: any) =>
+    (d.characteristics || []).map((c: any) => ({ label: `${d.deviceName} — ${c.name}${c.unit ? ` (${c.unit})` : ''}`, value: `${d.baselineId}|${c.id}` })),
+  );
+  const [open, setOpen] = useState(false);
+  const [target, setTarget] = useState<string | undefined>(options[0]?.value);
+  const [value, setValue] = useState('');
+  const [result, setResult] = useState<any>(null);
+  const [error, setError] = useState('');
+  if (!open) {
+    return (
+      <Inline>
+        <Button appearance="subtle" onClick={() => setOpen(true)}>
+          What if? Check a possible change first
+        </Button>
+      </Inline>
+    );
+  }
+  return (
+    <Box xcss={cardStyle}>
+      <Stack space="space.100">
+        <Heading as="h3" size="small">
+          What if?
+        </Heading>
+        <Text size="small">See what a possible value would do to the total before anyone writes code. Nothing is saved.</Text>
+        <Inline space="space.100" alignBlock="end" shouldWrap>
+          <Stack space="space.050">
+            <Label labelFor="wi-char">Characteristic</Label>
+            <Select inputId="wi-char" options={options} value={options.find((o: any) => o.value === target)} onChange={(o: any) => { setTarget(o?.value); setResult(null); }} />
+          </Stack>
+          <Stack space="space.050">
+            <Label labelFor="wi-value">Possible new value</Label>
+            <Textfield id="wi-value" value={value} onChange={(e: any) => { setValue(e.target.value); setResult(null); }} />
+          </Stack>
+          <Button
+            isDisabled={!target || !value}
+            onClick={async () => {
+              setError('');
+              const [baselineId, characteristicId] = String(target).split('|');
+              const r = await call('whatIf', { baselineId, characteristicId, newValue: value });
+              if (!r.ok) return setError(r.error);
+              setResult(r.data);
+            }}
+          >
+            Check
+          </Button>
+          <Button appearance="subtle" onClick={() => setOpen(false)}>
+            Close
+          </Button>
+        </Inline>
+        {error ? <ErrorMessage>{error}</ErrorMessage> : null}
+        {result ? (
+          <Stack space="space.050">
+            <Text>
+              {result.thisChange !== null
+                ? `This change would be ${withUnit(result.thisChange, result.unit)}, making the total since clearance ${withUnit(result.totalSinceClearance, result.unit)} (company limit +${result.limits.maxIncrease ?? 'none'} / -${result.limits.maxDecrease ?? 'none'}).`
+                : 'This is not a number, so it cannot be added up. Any change goes to a person.'}
+            </Text>
+            <Text weight="semibold">{`It would be: ${STATE_LABEL[result.state as keyof typeof STATE_LABEL] ?? result.state}`}</Text>
+            {sortedReasons(result.reasonCodes || []).map((t: string) => (
+              <Text key={t} size="small">{`• ${t}`}</Text>
+            ))}
+            {result.wouldReopen.length ? <Text>{`Earlier decisions that would need another look: ${result.wouldReopen.map((w: any) => w.issueKey ?? 'a past change').join(', ')}.`}</Text> : null}
+            <Text size="small" color="color.text.subtle">{result.note}</Text>
+          </Stack>
+        ) : null}
+      </Stack>
+    </Box>
+  );
+}
+
+function AskGuide({ issueKey, held }: { issueKey: string; held: boolean }) {
+  const [enabled, setEnabled] = useState(false);
+  useEffect(() => {
+    rovo.isEnabled().then(setEnabled).catch(() => setEnabled(false));
+  }, []);
+  if (!enabled) return null;
+  return (
+    <Button
+      appearance="subtle"
+      onClick={() =>
+        rovo
+          .open({
+            type: 'forge',
+            agentName: 'LastCleared Guide',
+            agentKey: 'lastcleared-guide',
+            prompt: held ? `Why is ${issueKey} held?` : `What is the LastCleared status of ${issueKey}?`,
+          })
+          .catch(() => undefined)
+      }
+    >
+      Ask LastCleared Guide (Rovo)
+    </Button>
+  );
+}
+
 function ChangeCard({ view, data, onChanged }: { view: any; data: any; onChanged: () => void }) {
   const [mode, setMode] = useState<'view' | 'edit' | 'decide' | 'withdraw'>('view');
   const [reason, setReason] = useState('');
@@ -235,6 +387,7 @@ function ChangeCard({ view, data, onChanged }: { view: any; data: any; onChanged
           </Stack>
         ) : null}
         <DecisionHistory decisions={view.decisions} />
+        <RecordStatus decisions={view.decisions} records={data.records || {}} canCreate={data.isReviewer} onChanged={onChanged} />
         {mode === 'decide' ? (
           <DecisionForm view={view} characteristics={device?.characteristics ?? []} onDone={() => { setMode('view'); onChanged(); }} onCancel={() => setMode('view')} />
         ) : null}
@@ -417,6 +570,10 @@ function App() {
           {withdrawn.length} withdrawn change(s) on this issue no longer count in the total.
         </Text>
       ) : null}
+      <WhatIf devices={data.devices || []} />
+      <Inline>
+        <AskGuide issueKey={data.issueKey} held={active.some((v: any) => v.assessment.state === 'held')} />
+      </Inline>
     </Stack>
   );
 }

@@ -14,23 +14,267 @@ modules:
         function: resolver
       render: native
       title: LastCleared
+  jira:workflowValidator:
+    - key: lastcleared-release-rule
+      name: LastCleared release check
+      description: Blocks the transition when a device change on the issue is not documented to file, a reopened decision is waiting, the combined total since clearance is over a company limit, or the issue has no assessment.
+      function: release-validator
+      projectTypes:
+        - company-managed
+        - team-managed
+  trigger:
+    - key: lastcleared-issue-events
+      function: issue-events
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+      filter:
+        ignoreSelf: true
+  scheduledTrigger:
+    - key: lastcleared-daily-check
+      function: daily-check
+      interval: day
+  action:
+    - key: get-device-status
+      name: Get device status
+      function: action-device-status
+      actionVerb: GET
+      description: Returns cleared values, current values, totals since the last FDA clearance, company limits and open problems for a medical device tracked in LastCleared.
+      inputs:
+        deviceName:
+          title: Device name
+          type: string
+          required: false
+          description: Part of the device name. Leave empty to return every device the user can see.
+    - key: get-change-status
+      name: Get change status
+      function: action-change-status
+      actionVerb: GET
+      description: Returns the LastCleared state, plain reason, next step, this change and total since clearance for the device changes recorded on one Jira issue.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example DEV-12.
+    - key: explain-hold
+      name: Explain hold
+      function: action-explain-hold
+      actionVerb: GET
+      description: Explains why a device change on a Jira issue is held, listing the earlier changes included in the total and the earlier decisions that need another look.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key of the held change, for example DEV-12.
+    - key: check-possible-change
+      name: Check possible change
+      function: action-what-if
+      actionVerb: GET
+      description: What-if check that saves nothing. Shows what a possible new value for a device characteristic would do to the total since clearance, and which earlier decisions it would reopen. Use before editing device code.
+      inputs:
+        characteristicName:
+          title: Characteristic
+          type: string
+          required: true
+          description: The characteristic name or part of it, for example heart-rate averaging time.
+        newValue:
+          title: Possible new value
+          type: string
+          required: true
+          description: The possible new value as a plain number in the characteristic's unit, for example 16.
+        deviceName:
+          title: Device name
+          type: string
+          required: false
+          description: Part of the device name, needed only when there are several devices.
+    - key: list-open-reviews
+      name: List open reviews
+      function: action-open-reviews
+      actionVerb: GET
+      description: Lists held changes, changes waiting for a decision, earlier decisions reopened for another look, and changes that cannot be assessed.
+      inputs:
+        deviceName:
+          title: Device name
+          type: string
+          required: false
+          description: Optional. Not used to filter yet; every open review the user can see is returned.
+    - key: list-unassessed-work
+      name: List unassessed work
+      function: action-unassessed
+      actionVerb: GET
+      description: Finds Jira work connected to assessed device changes that nobody assessed, using Teamwork Graph as the current user and Jira issue links as a labelled backup. Returns Found, None found or Could not check.
+      inputs:
+        deviceName:
+          title: Device name
+          type: string
+          required: false
+          description: Optional. Every device the user can see is checked.
+    - key: get-change-history
+      name: Get change history
+      function: action-history
+      actionVerb: GET
+      description: Returns the ledger for one device characteristic, every counted change in order with its step and running total since clearance.
+      inputs:
+        characteristicName:
+          title: Characteristic
+          type: string
+          required: true
+          description: The characteristic name or part of it.
+        deviceName:
+          title: Device name
+          type: string
+          required: false
+          description: Part of the device name, needed only when there are several devices.
+    - key: draft-decision-text
+      name: Draft decision text
+      function: action-draft-text
+      actionVerb: GET
+      description: Returns the facts for a device change and a draft template for a decision record. Nothing is saved; a named reviewer must check and record any decision in LastCleared.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key of the change.
+    - key: create-change-draft
+      name: Create change draft
+      function: action-create-draft
+      actionVerb: CREATE
+      description: Creates a draft device change on a Jira issue for an engineer to finish. A draft counts in no total and is not assessed until a person completes the question check and submits it.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key the change belongs to.
+        characteristicName:
+          title: Characteristic
+          type: string
+          required: true
+          description: The characteristic that changes.
+        newValue:
+          title: New value
+          type: string
+          required: true
+          description: The new value as a plain number in the characteristic's unit.
+        deviceName:
+          title: Device name
+          type: string
+          required: false
+          description: Part of the device name, needed only when there are several devices.
+  rovo:agent:
+    - key: lastcleared-guide
+      name: LastCleared Guide
+      description: Explains how software changes to an FDA-cleared device add up since clearance, why a change is held, and which earlier decisions need another look. It never decides.
+      prompt: resource:agent-resource;prompt.txt
+      conversationStarters:
+        - Why is this change held?
+        - Which old approvals need another look?
+        - What would changing the averaging time to 16 seconds do?
+      actions:
+        - get-device-status
+        - get-change-status
+        - explain-hold
+        - check-possible-change
+        - list-open-reviews
+        - list-unassessed-work
+        - get-change-history
+        - draft-decision-text
+        - create-change-draft
+      skills:
+        - cumulative-change-review
+  rovo:skill:
+    - key: cumulative-change-review
+      source:
+        dir: skills/cumulative-change-review
+      dependencies:
+        tools:
+          - get-device-status
+          - get-change-status
+          - explain-hold
+          - check-possible-change
+          - list-open-reviews
+          - list-unassessed-work
+          - get-change-history
+          - draft-decision-text
+          - create-change-draft
+  rovo:mcp:
+    - key: lastcleared-mcp
+      name: LastCleared
+      tools:
+        - get-device-status
+        - get-change-status
+        - explain-hold
+        - check-possible-change
+        - list-open-reviews
+        - list-unassessed-work
+        - get-change-history
+        - draft-decision-text
+        - create-change-draft
   function:
     - key: resolver
       handler: index.handler
+    - key: release-validator
+      handler: index.releaseValidator
+    - key: issue-events
+      handler: index.issueEvents
+    - key: daily-check
+      handler: index.dailyCheck
+    - key: action-device-status
+      handler: index.getDeviceStatus
+    - key: action-change-status
+      handler: index.getChangeStatus
+    - key: action-explain-hold
+      handler: index.explainHold
+    - key: action-what-if
+      handler: index.checkPossibleChange
+    - key: action-open-reviews
+      handler: index.listOpenReviews
+    - key: action-unassessed
+      handler: index.listUnassessedWork
+    - key: action-history
+      handler: index.getChangeHistory
+    - key: action-draft-text
+      handler: index.draftDecisionText
+    - key: action-create-draft
+      handler: index.createChangeDraft
 resources:
   - key: issue-panel
     path: src/frontend/issue-panel.tsx
   - key: global-page
     path: src/frontend/global-page.tsx
+  - key: agent-resource
+    path: resource/agent
 permissions:
   scopes:
     - storage:app
     - read:jira-work
     - write:jira-work
     - read:jira-user
+    - read:page:confluence
+    - write:page:confluence
+    - read:space:confluence
+    - read:graph:issue:jira
+    - read:graph:pull-request:external
+    - read:graph:deployment:external
+    - read:graph:repository:external
 app:
   runtime:
-    name: nodejs26.x
+    name: nodejs24.x
     memoryMB: 256
     architecture: arm64
   id: ari:cloud:ecosystem::app/bd183020-2d8b-4a70-9a07-065b113c932c
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+  rovo:
+    tag: lastclr
+    description: Adds up medical device software changes since the last FDA clearance and explains holds.
+    keywords:
+      - medical device
+      - 510k
+      - change control

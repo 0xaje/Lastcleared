@@ -177,6 +177,17 @@ export async function resetSample(service: LastClearedService) {
       for (const m of await repo.kv.list(K.ledgerPrefix(bid, c.id))) keys.add(m.key);
     }
   }
+  // Confluence page links and comment markers that belong to sample data.
+  const sampleDecisionIds = new Set(s.decisions.filter((d) => keys.has(K.decision(d.id))).map((d) => d.id));
+  const sampleDeviceIds = new Set(s.baselines.filter((b) => b.isSample).map((b) => b.deviceId));
+  for (const r of await repo.pageRecords()) {
+    if (r.isSample || (r.kind === 'decision' && sampleDecisionIds.has(r.subjectId)) || (r.kind === 'baseline' && sampleDeviceIds.has(r.subjectId))) {
+      keys.add(r.kind === 'decision' ? K.decisionRecord(r.subjectId) : K.baselinePage(r.subjectId));
+    }
+  }
+  for (const issueKey of sampleIssues) {
+    for (const m of await repo.kv.list(`cm:${issueKey}:`)) keys.add(m.key);
+  }
   keys.add(K.sample);
 
   const ops: TxOp[] = [...keys].map((key) => ({ type: 'delete' as const, key }));

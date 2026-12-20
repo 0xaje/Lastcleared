@@ -3,34 +3,8 @@ import { MemoryKv } from '../src/storage/kv';
 import { Repo, K } from '../src/storage/repo';
 import { LastClearedService, UserError } from '../src/services/service';
 import { loadSample, resetSample } from '../src/sample/sample';
-import type { IssueInfo, JiraPort } from '../src/platform/ports';
+import { FakeJira } from './fakes';
 import { cleanAnswers } from './helpers';
-
-class FakeJira implements JiraPort {
-  admins = new Set<string>(['admin']);
-  editors = new Set<string>(['admin', 'eng', 'rev']);
-  hidden = new Set<string>();
-  created: string[] = [];
-  deleted: string[] = [];
-  links: Array<[string, string]> = [];
-  constructor(public who: string) {}
-  async canBrowseIssue(key: string) { return !this.hidden.has(key); }
-  async canEditIssue(key: string) { return !this.hidden.has(key) && this.editors.has(this.who); }
-  async isJiraAdmin() { return this.admins.has(this.who); }
-  async visibleIssues(keys: string[]) {
-    const m = new Map<string, IssueInfo>();
-    for (const k of keys) if (!this.hidden.has(k)) m.set(k, { key: k, summary: '', status: 'To Do', statusCategory: 'new', projectKey: 'DEV', fixVersions: [], labels: [] });
-    return m;
-  }
-  issuesAsApp = this.visibleIssues;
-  async searchAsUser() { return []; }
-  async projects() { return [{ key: 'DEV', name: 'Dev', type: 'software' }]; }
-  async createIssue(projectKey: string) { const k = `${projectKey}-${this.created.length + 1}`; this.created.push(k); return k; }
-  async linkIssues(a: string, b: string) { this.links.push([a, b]); }
-  async deleteIssue(k: string) { this.deleted.push(k); return true; }
-  async addComment() {}
-  async displayNames() { return {}; }
-}
 
 let kv: MemoryKv;
 let t = 0;
