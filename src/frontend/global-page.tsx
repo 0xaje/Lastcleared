@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import ForgeReconciler, {
   Box,
+  xcss,
   Button,
   CheckboxGroup,
   DynamicTable,
@@ -507,13 +508,32 @@ function LedgerTab({ data }: { data: any }) {
   if (ledger) {
     const c = ledger.characteristic;
     const cleared = Number(c.clearedValue);
-    const points = [{ x: 'Cleared', v: cleared }, ...ledger.rows.map((r: any, i: number) => ({ x: `${i + 1}. ${r.issueKey ?? 'past'}`, v: Number(r.newValue) }))];
-    for (const p of points) {
-      chart.push({ step: p.x, series: 'Value', value: p.v });
-      chart.push({ step: p.x, series: 'Cleared value', value: cleared });
-      if (c.maxIncrease) chart.push({ step: p.x, series: 'Upper limit', value: cleared + Number(c.maxIncrease) });
-      if (c.maxDecrease) chart.push({ step: p.x, series: 'Lower limit', value: cleared - Number(c.maxDecrease) });
+    const counted = [{ x: 'Cleared', v: cleared }, ...ledger.rows.map((r: any) => ({ x: r.issueKey ?? 'Past change', v: Number(r.newValue) }))];
+    // Waiting changes are drawn as their own line from the current value, so the chart shows
+    // where a held change would take the total. They are labelled and never join the counted line.
+    const waiting = pending
+      .filter((v: any) => v.change.newValue !== undefined && Number.isFinite(Number(v.change.newValue)))
+      .map((v: any) => ({ x: `${v.change.issueKey ?? 'Draft'} (waiting)`, v: Number(v.change.newValue) }));
+    const limitRows = (x: string) => {
+      chart.push({ step: x, series: 'Cleared value', value: cleared });
+      if (c.maxIncrease) chart.push({ step: x, series: 'Upper limit', value: cleared + Number(c.maxIncrease) });
+      if (c.maxDecrease) chart.push({ step: x, series: 'Lower limit', value: cleared - Number(c.maxDecrease) });
+    };
+    for (const p of counted) {
+      chart.push({ step: p.x, series: 'Counted value', value: p.v });
+      limitRows(p.x);
     }
+    if (waiting.length) {
+      chart.push({ step: counted[counted.length - 1].x, series: 'Waiting for a decision', value: counted[counted.length - 1].v });
+      for (const p of waiting) {
+        chart.push({ step: p.x, series: 'Waiting for a decision', value: p.v });
+        limitRows(p.x);
+      }
+    }
+    // The chart colours lines in the order they first appear, so put the two value lines first
+    // to keep them in clearly different colours. The sort is stable, so the steps stay in order.
+    const rank: Record<string, number> = { 'Counted value': 0, 'Waiting for a decision': 1, 'Upper limit': 2, 'Lower limit': 3, 'Cleared value': 4 };
+    chart.sort((a, b) => rank[a.series] - rank[b.series]);
   }
 
   return (
@@ -524,12 +544,15 @@ function LedgerTab({ data }: { data: any }) {
       {loading ? <Loading what="the ledger" /> : null}
       {ledger && !loading ? (
         <Stack space="space.200">
-          <Text>
-            Cleared value {withUnit(ledger.clearedValue, unit)}. Current value {withUnit(ledger.currentValue, unit)}. <Text weight="bold">Total since clearance {withUnit(ledger.total, unit)}</Text>
-            . Limit +{ledger.characteristic.maxIncrease ?? 'none'} / -{ledger.characteristic.maxDecrease ?? 'none'}
-            {unit ? ` ${unit}` : ''}
-            {ledger.limitOwnerName ? `, owned by ${ledger.limitOwnerName}` : ''}.
-          </Text>
+          <Stack space="space.050">
+            <Text>
+              {`Cleared value ${withUnit(ledger.clearedValue, unit)}. Current value ${withUnit(ledger.currentValue, unit)}.`}
+            </Text>
+            <Text weight="bold">{`Total since clearance ${withUnit(ledger.total, unit)}`}</Text>
+            <Text>
+              {`Company limit: +${ledger.characteristic.maxIncrease ?? 'none'} / -${ledger.characteristic.maxDecrease ?? 'none'}${unit ? ` ${unit}` : ''} from the cleared value${ledger.limitOwnerName ? `, owned by ${ledger.limitOwnerName}` : ''}.`}
+            </Text>
+          </Stack>
           {ledger.characteristic.limitReason ? (
             <Text size="small" color="color.text.subtle">
               Limit reason: {ledger.characteristic.limitReason}
@@ -540,9 +563,10 @@ function LedgerTab({ data }: { data: any }) {
             xAccessor="step"
             yAccessor="value"
             colorAccessor="series"
-            height={300}
-            title="Value over time against the cleared value and company limits"
-            subtitle="Each point is a counted change, in order."
+            height={320}
+            plotMarginRight="space.500"
+            title="Value since clearance against the company limits"
+            subtitle={pending.length ? 'Counted changes in order, then changes still waiting for a decision.' : 'Each point is a counted change, in order.'}
           />
           <DynamicTable
             label="Counted changes since clearance"
@@ -823,6 +847,8 @@ function SettingsTab({ home, reload }: { home: any; reload: () => void }) {
   );
 }
 
+const panelStyle = xcss({ width: '100%' });
+
 // ---------------- App ----------------
 
 function App() {
@@ -864,32 +890,32 @@ function App() {
           <Tab>Settings</Tab>
         </TabList>
         <TabPanel>
-          <Box padding="space.200">
+          <Box padding="space.200" xcss={panelStyle}>
             <HomeTab data={home} reload={load} goTo={setTab} />
           </Box>
         </TabPanel>
         <TabPanel>
-          <Box padding="space.200">
+          <Box padding="space.200" xcss={panelStyle}>
             <DevicesTab data={home} reload={load} />
           </Box>
         </TabPanel>
         <TabPanel>
-          <Box padding="space.200">{tab === 2 ? <LedgerTab data={home} /> : <Text>Open the Ledger tab to load it.</Text>}</Box>
+          <Box padding="space.200" xcss={panelStyle}>{tab === 2 ? <LedgerTab data={home} /> : <Text>Open the Ledger tab to load it.</Text>}</Box>
         </TabPanel>
         <TabPanel>
-          <Box padding="space.200">{tab === 3 ? <ReopenedTab onChanged={load} /> : <Text>Open the Reopened tab to load it.</Text>}</Box>
+          <Box padding="space.200" xcss={panelStyle}>{tab === 3 ? <ReopenedTab onChanged={load} /> : <Text>Open the Reopened tab to load it.</Text>}</Box>
         </TabPanel>
         <TabPanel>
-          <Box padding="space.200">{tab === 4 ? <ReleasesTab sampleLoaded={home.sampleLoaded} /> : <Text>Open the Releases tab to load it.</Text>}</Box>
+          <Box padding="space.200" xcss={panelStyle}>{tab === 4 ? <ReleasesTab sampleLoaded={home.sampleLoaded} /> : <Text>Open the Releases tab to load it.</Text>}</Box>
         </TabPanel>
         <TabPanel>
-          <Box padding="space.200">{tab === 5 ? <MissedWorkTab /> : <Text>Open the Missed work tab to load it.</Text>}</Box>
+          <Box padding="space.200" xcss={panelStyle}>{tab === 5 ? <MissedWorkTab /> : <Text>Open the Missed work tab to load it.</Text>}</Box>
         </TabPanel>
         <TabPanel>
-          <Box padding="space.200">{tab === 6 ? <ReportsTab home={home} /> : <Text>Open the Reports tab to load it.</Text>}</Box>
+          <Box padding="space.200" xcss={panelStyle}>{tab === 6 ? <ReportsTab home={home} /> : <Text>Open the Reports tab to load it.</Text>}</Box>
         </TabPanel>
         <TabPanel>
-          <Box padding="space.200">{tab === 7 ? <SettingsTab home={home} reload={load} /> : <Text>Open the Settings tab to load it.</Text>}</Box>
+          <Box padding="space.200" xcss={panelStyle}>{tab === 7 ? <SettingsTab home={home} reload={load} /> : <Text>Open the Settings tab to load it.</Text>}</Box>
         </TabPanel>
       </Tabs>
     </Stack>
