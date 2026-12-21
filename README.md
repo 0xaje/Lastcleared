@@ -2,14 +2,14 @@
 
 # LastCleared
 
-### Every change passed. Together, they made a different device.
+### Three small changes. Together, they crossed the limit.
 
 A cumulative change ledger inside Jira for teams that build FDA-cleared medical software.
 It adds up every change since the last clearance. When the total goes too far,
 it holds the new change **and reopens the earlier decisions that no longer stand.**
 
 [![CI](https://github.com/0xaje/Lastcleared/actions/workflows/ci.yml/badge.svg)](https://github.com/0xaje/Lastcleared/actions/workflows/ci.yml)
-![97 tests](https://img.shields.io/badge/tests-97%20passing-2ea44f)
+![106 tests](https://img.shields.io/badge/tests-106%20passing-2ea44f)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 ![Runs on Atlassian](https://img.shields.io/badge/Runs%20on%20Atlassian-eligible-0052CC)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
@@ -36,7 +36,7 @@ Jira reviews those changes **one ticket at a time.** FDA guidance asks companies
 | **B** | Fewer jumps on noisy leads | 12 → 14 s | +2 s | +4 s | within | Documented ✓ |
 | **C** | Steadier display in paediatric mode | 14 → 16 s | +2 s | **+6 s** | **over** | **Held. A and B reopen** |
 
-Each change was "+2 seconds, fine." Together they are +6 seconds. The software no longer matches the device the FDA cleared.
+Each step adds just two seconds. The third takes the total past the example company limit. The reviewer must also revisit G, a trend display decision that relied on averaging time.
 
 Most tools ask *"Is this change okay?"* LastCleared also asks ***"Are the decisions we already made still okay?"*** That second question is the heart of the product.
 
@@ -46,19 +46,25 @@ Most tools ask *"Is this change okay?"* LastCleared also asks ***"Are the decisi
 
 ## Demo video
 
-**Watch the demo (under 5 minutes):** *(YouTube link added on submission)*
+**Demo length is 3 minutes 37 seconds.** The video is awaiting publication. You can [try the same scenario in Jira](docs/JUDGE_GUIDE.md).
 
 | Time | Scene |
 |---|---|
-| 0:00 | Three changes that each look harmless |
-| 0:25 | Change C is held at +6 s |
-| 0:50 | A and B reopen, with the reason |
-| 1:25 | The reviewer decides; the Confluence record appears |
-| 2:00 | The release is blocked, then allowed |
-| 2:30 | Teamwork Graph finds work nobody assessed |
-| 3:00 | The Rovo agent explains a hold |
-| 3:30 | A coding agent checks a change through MCP before writing code |
-| 4:05 | Who it is for, and what it never does |
+| 0:00 | Three small changes |
+| 0:14 | The total crosses the company limit |
+| 0:28 | Jira holds C at +6 s |
+| 0:44 | Earlier decisions reopen |
+| 1:04 | The reviewer checks the guidance questions |
+| 1:20 | Preview 15 seconds without saving |
+| 1:31 | Edit C, review G and document C |
+| 1:45 | Open the Confluence decision record |
+| 1:58 | Trace the running total in the ledger |
+| 2:05 | C is ready, but three release blockers remain |
+| 2:23 | Find missed work with Teamwork Graph |
+| 2:36 | Ask the Rovo agent |
+| 2:48 | Check a proposed change through MCP |
+| 3:00 | How LastCleared works |
+| 3:15 | Who makes the decision |
 
 ---
 
@@ -78,7 +84,7 @@ The new change pushed the total past the limit, so the decisions on A and B **re
 
 <img src="docs/images/issue-panel-reopened.jpg" alt="Reopened decisions with Reaffirm and Replace buttons" width="850">
 
-The reviewer must **Reaffirm** or **Replace** each one, with a written reason. The new change stays held until every reopened decision is dealt with. Old decisions are never edited or deleted. Each review is added to the history as a new event.
+The reviewer must **Reaffirm** or **Replace** each decision that remains open, with a written reason. If an edit removes the cause, the review closes automatically. The new change stays held until every reopened decision is dealt with. Old decisions are never edited or deleted. Each review is added to the history as a new event.
 
 ### 3. An FDA question check in plain language
 
@@ -115,7 +121,7 @@ Choose a device and characteristic. Each total opens to show exactly which chang
 
 ### 8. Releases: checked separately **and** together
 
-Pick a Jira release or a label. LastCleared checks every issue on its own and all their changes together, and lists exactly what stops the release. A Jira workflow rule uses the same check to block the release step.
+Pick a Jira release or a label. LastCleared checks the Jira issues you can see individually and together. The optional workflow rule checks the single issue being transitioned. In the fictional sample, the release starts with seven blockers. Once C is documented, three remain for the alarm, library upgrade and unassessed exercise change.
 
 <img src="docs/images/releases-blocked.jpg" alt="Release blocked by 7 problems" width="850">
 <img src="docs/images/releases-after.jpg" alt="After the review, C is Ready and 3 problems remain" width="850">
@@ -182,9 +188,9 @@ Judges: the install link is on the Devpost page. Full steps are in **[docs/JUDGE
 1. Install LastCleared on your site. You need to be a site admin.
 2. Open **Apps → LastCleared**, go to **Settings** and choose **Load sample data**. Pick any Jira software or business project. The sample creates seven ordinary issues.
 3. Open the held change (C) and read why it is held.
-4. Open the **Reopened** tab and reaffirm or replace A and B.
-5. Edit C to 15 seconds and watch the total change to +5 s.
-6. Record a decision and open its Confluence record.
+4. Inspect A, B and G under **Reopened**. Leave them open.
+5. Edit C to 15 seconds and submit it for assessment. At +5 s the reviews for A and B close automatically.
+6. Reaffirm G with a reason, then return to C and choose **Document to file** with a reason. Open its record if Confluence is configured.
 7. Open **Missed work**, then ask the **LastCleared Guide** agent in Rovo why a change is held.
 
 LastCleared works without Confluence, Rovo or the workflow rule. Each missing part says so on the screen and in the setup check. We tested this on a clean second site with no Confluence and no Rovo.
@@ -282,11 +288,12 @@ FDA sources: [Deciding When to Submit a 510(k) for a Software Change to an Exist
 
 ## Tested
 
-- **97 automated tests** (`npm test`) cover:
+- **106 automated tests** (`npm test`) cover:
   - every calculation case, including 0.1 + 0.2, exactly at the limit, mismatched units, an out-of-date starting value, two saves at once, withdrawn and replaced changes, and new baseline versions
   - every path through the question check
   - every way a decision reopens, closes or must not repeat
   - permissions for each role, and CSV files with bad data
+  - release searches beyond 200 issues, incomplete Jira pages, invalid workflow events and missed work beyond the first 15 issues
   - proof that Rovo and MCP actions cannot record decisions
 - **On real Atlassian sites**, recorded as they were run:
   - The full A, B, C story on the development site: the edit to 15 s, reaffirm, the decision and the Confluence record.

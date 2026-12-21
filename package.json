@@ -5,11 +5,12 @@
   "license": "UNLICENSED",
   "private": true,
   "scripts": {
-    "lint": "eslint src/**/*",
+    "lint": "eslint --ext .ts,.tsx src test",
     "test": "vitest run",
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
+    "@typescript-eslint/parser": "^8.48.1",
     "eslint": "^8.56.0",
     "eslint-plugin-react-hooks": "^4.6.0",
     "typescript": "^5.7.3",

@@ -6,7 +6,7 @@ Paste each section into the matching Devpost field. Check every claim against th
 LastCleared
 
 ## Tagline
-Every change passed. Together, they made a different device.
+Three small changes. Together, they crossed the limit.
 
 ## Track
 Apps for Specialized Industries
@@ -22,12 +22,14 @@ Apps for Specialized Industries
 - **Ledger:** every counted change with its step and running total, a chart against the limits, and exactly which changes each total includes.
 - **Versioned baselines:** company-owned limits with an owner, reason and date, sensitivity types that always go to a person, past changes by hand or CSV import, and a new baseline version after each new clearance.
 - **Decisions and Confluence records:** document to file, new 510(k) likely, or more evidence needed, written to a Confluence record linked to the issue. Edited or deleted records are detected.
-- **Releases:** a release view and a Jira workflow rule that block a release while any change is not ready.
+- **Releases:** the release view checks visible issues individually and together. An optional Jira workflow rule stops a transition when that issue has unresolved blockers.
 - **Missed work:** Teamwork Graph finds linked, child, blocking and shipped work that nobody assessed.
 - **Alerts and reports:** issue triggers, a daily check with one Jira comment per new problem, formula-safe CSV export, an evidence summary, and a *Changes since last clearance* draft to help prepare the next 510(k).
 - **Rovo and MCP:** the *LastCleared Guide* agent and a reusable skill explain holds and run "what if" checks. The same actions are exposed through MCP, so a coding agent can check a possible change before it edits device code.
 
 **What it does not do.** LastCleared never decides that a change is compliant. AI never calculates a total, sets a status or records a decision. Limits belong to the company, not the FDA. It is not validated software and does not provide 21 CFR Part 11 electronic signatures. The sample data is fictional.
+
+**What changes for a reviewer.** In the fictional demo, reducing the proposed value from 16 to 15 seconds closes two of three reopened reviews. The remaining decision concerns a trend display that depends on averaging time. A reviewer explains why it still stands and documents change C. The release manager sees seven blockers fall to three and can identify the remaining work before shipping.
 
 **Who it is for.** Regulatory and quality leads, engineers and release managers at small and mid-size companies that sell 510(k)-cleared software devices in the US and plan their work in Jira.
 
@@ -43,7 +45,7 @@ LastCleared is built entirely on Atlassian Forge and is eligible for Runs on Atl
 - **Jira and Confluence REST APIs** for issues, releases, links, comments and decision records.
 - **Teamwork Graph API** for missed work, with Jira issue links as a labelled backup.
 - **Rovo agent, Rovo skill, nine Rovo actions and `rovo:mcp`**, all sharing one action layer.
-- One pure TypeScript calculation core, with no Forge imports and exact decimal arithmetic, used by every screen, trigger, validator, agent action and MCP tool. 97 automated tests.
+- One pure TypeScript calculation core, with no Forge imports and exact decimal arithmetic, used by every screen, trigger, validator, agent action and MCP tool. 106 automated tests.
 
 ## Bonus prize write-ups
 

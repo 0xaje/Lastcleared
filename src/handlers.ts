@@ -21,7 +21,9 @@ function repo() {
 
 export async function releaseValidator(event: any) {
   const issueKey = event?.issue?.key;
-  if (!isIssueKey(issueKey)) return { result: true };
+  if (!isIssueKey(issueKey)) {
+    return { result: false, errorMessage: 'LastCleared could not identify the Jira issue. Check the issue key and retry the transition.' };
+  }
   try {
     const r = repo();
     await r.kv.set(MARKERS.validatorRun, new Date().toISOString());
@@ -91,7 +93,7 @@ export const getChangeStatus = action((a, p) => a.getChangeStatus(p));
 export const explainHold = action((a, p) => a.explainHold(p));
 export const checkPossibleChange = action((a, p) => a.checkPossibleChange(p));
 export const listOpenReviews = action((a) => a.listOpenReviews());
-export const listUnassessedWork = action((a) => a.listUnassessedWork());
+export const listUnassessedWork = action((a, p) => a.listUnassessedWork(p));
 export const getChangeHistory = action((a, p) => a.getChangeHistory(p));
 export const draftDecisionText = action((a, p) => a.draftDecisionText(p));
 export const createChangeDraft = action((a, p) => a.createChangeDraft(p));

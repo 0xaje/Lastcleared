@@ -5,6 +5,7 @@ import { LastClearedService, UserError } from '../src/services/service';
 import { loadSample, resetSample } from '../src/sample/sample';
 import { previewPastChanges } from '../src/core/csv';
 import { ERASED_ACCOUNT, runPrivacyReport, storedAccounts } from '../src/services/privacy';
+import { ReleaseService } from '../src/services/release';
 import { FakeJira } from './fakes';
 import { cleanAnswers } from './helpers';
 
@@ -201,6 +202,10 @@ describe('editing the held sample change C to 15 s', () => {
     const s = svc('admin', jira);
     await loadSample(s, 'DEV');
     const keyC = jira.created[2];
+    jira.searchResult = [...(await jira.visibleIssues(jira.created)).values()];
+    const release = new ReleaseService(s);
+    const scope = { projectKey: 'DEV', label: 'lastcleared-sample' };
+    expect((await release.check(scope)).blockers).toHaveLength(7);
     const snap = await s.repo.snapshot();
     const c = snap.changes.find((x) => x.id === 'sample-change-C')!;
     const v = await s.repo.ledgerVersion(c.baselineId, c.characteristicId);
@@ -216,9 +221,16 @@ describe('editing the held sample change C to 15 s', () => {
     expect(edited.reopensCaused.filter((r) => r.event.result === 'closed_no_longer_applies')).toHaveLength(2);
     expect(edited.assessment.state).toBe('held');
 
+    const decision = { changeId: c.id, outcome: 'document_to_file' as const, reason: 'The total is within the example limit at 15 seconds.' };
+    await expect(s.recordDecision(decision)).rejects.toThrow(/reopened/);
     await s.resolveReopen({ eventId: open[0].event.id, result: 'reaffirmed', reason: 'Trend display is unaffected at 15 s.' });
     const after = await s.changeView(await s.repo.snapshot(), (await s.repo.snapshot()).changes.find((x) => x.id === c.id)!);
     expect(after.assessment.state).toBe('ready_for_decision');
+    expect((await s.recordDecision(decision)).view.assessment.state).toBe('documented_to_file');
+    const reviewed = await release.check(scope);
+    expect(reviewed.ready).toBe(false);
+    expect(reviewed.issues.find(i => i.issueKey === keyC)?.ready).toBe(true);
+    expect(reviewed.blockers.map(b => b.issueKey).sort()).toEqual(jira.created.slice(3, 6).sort());
   });
 });
 

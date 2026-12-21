@@ -29,6 +29,7 @@ function toIssue(raw: any): IssueInfo {
 
 async function search(requester: Requester, jql: string, max: number): Promise<IssueInfo[]> {
   const out: IssueInfo[] = [];
+  const seen = new Set<string>();
   let nextPageToken: string | undefined;
   do {
     const body: Record<string, unknown> = { jql, fields: FIELDS, maxResults: Math.min(100, max - out.length) };
@@ -40,8 +41,17 @@ async function search(requester: Requester, jql: string, max: number): Promise<I
     });
     if (!res.ok) throw new Error(`Jira search failed (${res.status})`);
     const data: any = await res.json();
-    out.push(...(data.issues ?? []).map(toIssue));
+    if (!Array.isArray(data?.issues) || data.issues.some((issue: any) => !isIssueKey(issue?.key))) {
+      throw new Error('Jira returned an invalid search page.');
+    }
+    out.push(...data.issues.map(toIssue));
     nextPageToken = data.nextPageToken;
+    if (nextPageToken) {
+      if (typeof nextPageToken !== 'string' || seen.has(nextPageToken)) throw new Error('Invalid Jira pagination token.');
+      seen.add(nextPageToken);
+    } else if (data.isLast === false) {
+      throw new Error('Jira omitted the next search page.');
+    }
   } while (nextPageToken && out.length < max);
   return out;
 }

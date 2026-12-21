@@ -130,7 +130,7 @@ define('releaseOptions', (s) => new ReleaseService(s).options());
 define('releaseCheck', (s, p) => new ReleaseService(s).check(p));
 
 // Missed work (Teamwork Graph as the current user, with Jira links as a labelled backup)
-define('missedWork', (s, _p, ctx) => new MissedWorkService(s, forgeGraph, ctx.cloudId).check());
+define('missedWork', (s, p, ctx) => new MissedWorkService(s, forgeGraph, ctx.cloudId).check(p.page));
 
 // Reports
 define('reportLedgerCsv', (s, p) => new ReportsService(s, forgeConfluence).ledgerCsv(p.baselineId ? String(p.baselineId) : undefined));

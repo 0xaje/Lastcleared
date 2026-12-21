@@ -252,6 +252,7 @@ export function ReleasesTab({ sampleLoaded }: { sampleLoaded?: boolean }) {
   async function check() {
     setBusy(true);
     setError('');
+    setResult(null);
     const r = await call('releaseCheck', by === 'label' ? { projectKey: project, label } : { projectKey: project, version });
     setBusy(false);
     if (!r.ok) return setError(r.error);
@@ -261,13 +262,13 @@ export function ReleasesTab({ sampleLoaded }: { sampleLoaded?: boolean }) {
   return (
     <Stack space="space.300">
       <Text>
-        Choose a Jira release (fix version), or a label. LastCleared checks every issue in it separately and all of its changes together. This works whether or not the workflow rule is installed.
+        Choose a Jira release (fix version), or a label. LastCleared checks the issues you can see individually and together. Issues hidden by Jira permissions are outside this check. This works whether or not the workflow rule is installed.
       </Text>
       <Inline space="space.100">
-        <Button appearance={by === 'version' ? 'primary' : 'default'} onClick={() => { setBy('version'); setResult(null); }}>
+        <Button isDisabled={busy} appearance={by === 'version' ? 'primary' : 'default'} onClick={() => { setBy('version'); setResult(null); setError(''); }}>
           By release
         </Button>
-        <Button appearance={by === 'label' ? 'primary' : 'default'} onClick={() => { setBy('label'); setResult(null); }}>
+        <Button isDisabled={busy} appearance={by === 'label' ? 'primary' : 'default'} onClick={() => { setBy('label'); setResult(null); setError(''); }}>
           By label
         </Button>
       </Inline>
@@ -275,18 +276,18 @@ export function ReleasesTab({ sampleLoaded }: { sampleLoaded?: boolean }) {
         <Box xcss={{ width: '260px' }}>
         <Stack space="space.050">
           <Label labelFor="rel-project">Project</Label>
-          <Select inputId="rel-project" spacing="compact" placeholder="Choose a project" options={projectOptions} value={projectOptions.find((o: any) => o.value === project)} onChange={(o: any) => { setProject(o?.value); setVersion(undefined); setResult(null); }} />
+          <Select isDisabled={busy} inputId="rel-project" spacing="compact" placeholder="Choose a project" options={projectOptions} value={projectOptions.find((o: any) => o.value === project)} onChange={(o: any) => { setProject(o?.value); setVersion(undefined); setResult(null); setError(''); }} />
         </Stack>
         </Box>
         {by === 'version' ? (
           <Stack space="space.050">
             <Label labelFor="rel-version">Release</Label>
-            <Select inputId="rel-version" options={versionOptions} value={versionOptions.find((o: any) => o.value === version)} onChange={(o: any) => { setVersion(o?.value); setResult(null); }} />
+            <Select isDisabled={busy} inputId="rel-version" options={versionOptions} value={versionOptions.find((o: any) => o.value === version)} onChange={(o: any) => { setVersion(o?.value); setResult(null); setError(''); }} />
           </Stack>
         ) : (
           <Stack space="space.050">
             <Label labelFor="rel-label">Label</Label>
-            <Textfield id="rel-label" value={label} onChange={(e: any) => { setLabel(e.target.value); setResult(null); }} />
+            <Textfield isDisabled={busy} id="rel-label" value={label} onChange={(e: any) => { setLabel(e.target.value); setResult(null); setError(''); }} />
           </Stack>
         )}
         <Button appearance="primary" isDisabled={!project || (by === 'version' ? !version : !label) || busy} onClick={check}>
@@ -299,8 +300,8 @@ export function ReleasesTab({ sampleLoaded }: { sampleLoaded?: boolean }) {
       {result ? (
         <Stack space="space.200">
           {result.ready ? (
-            <SectionMessage appearance="success" title={`✓ Ready: ${result.version} can go ahead`}>
-              <Text>{`All ${result.issues.length} issue(s) are documented to file or marked "Not a device change", no reopened decision is waiting, and no combined total is over a company limit.`}</Text>
+            <SectionMessage appearance="success" title={`✓ No blockers found on visible issues in ${result.version}`}>
+              <Text>{`All ${result.issues.length} visible issue(s) passed the check. A reviewer may have documented a change above a company limit.`}</Text>
             </SectionMessage>
           ) : (
             <SectionMessage appearance="warning" title={`Blocked: ${result.blockers.length} problem(s) stop ${result.version}`}>
@@ -309,7 +310,6 @@ export function ReleasesTab({ sampleLoaded }: { sampleLoaded?: boolean }) {
               ))}
             </SectionMessage>
           )}
-          {!result.issues.length ? <Text>No issues you can see are in this release.</Text> : null}
           <DynamicTable
             label={`Issues in ${result.version}`}
             head={{ cells: [{ key: 'k', content: 'Issue' }, { key: 's', content: 'Summary' }, { key: 'st', content: 'Jira status' }, { key: 'lc', content: 'LastCleared' }, { key: 'r', content: 'Release' }] }}
@@ -380,10 +380,11 @@ export function MissedWorkTab() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  async function check() {
+  async function check(page = 1) {
     setBusy(true);
     setError('');
-    const r = await call('missedWork');
+    setResult(null);
+    const r = await call('missedWork', { page });
     setBusy(false);
     if (!r.ok) return setError(r.error);
     setResult(r.data);
@@ -396,7 +397,7 @@ export function MissedWorkTab() {
         assessed. It asks Teamwork Graph as you, and Jira issue links as a backup. Each result says where it came from.
       </Text>
       <Inline space="space.100" alignBlock="center">
-        <Button appearance="primary" isDisabled={busy} onClick={check}>
+        <Button appearance="primary" isDisabled={busy} onClick={() => check()}>
           {result ? 'Check again' : 'Check for missed work'}
         </Button>
         {busy ? <Busy what="Asking Teamwork Graph and Jira" /> : null}
@@ -406,9 +407,16 @@ export function MissedWorkTab() {
         <Stack space="space.200">
           <Inline space="space.100" alignBlock="center">
             <Heading as="h3" size="small">
-              Result
+              Results on this page
             </Heading>
             <StatusLozenge status={result.overall} />
+            {result.pages > 1 ? (
+              <Inline space="space.100" alignBlock="center">
+                <Button isDisabled={result.page === 1} onClick={() => check(result.page - 1)}>Previous</Button>
+                <Text>Page {result.page} of {result.pages} ({result.checkedIssues} of {result.totalIssues} issues)</Text>
+                <Button isDisabled={!result.nextPage} onClick={() => check(result.nextPage)}>Next</Button>
+              </Inline>
+            ) : null}
           </Inline>
           <SectionMessage appearance="information">
             <Text>{result.note}</Text>
@@ -466,7 +474,7 @@ export function MissedWorkTab() {
               ],
             }))}
           />
-          {result.skippedIssues ? <Text size="small">{`Checked the first ${result.checkedIssues} assessed issues; ${result.skippedIssues} more were not checked this time.`}</Text> : null}
+
         </Stack>
       ) : null}
     </Stack>

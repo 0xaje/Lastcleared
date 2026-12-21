@@ -244,6 +244,32 @@ describe('alerts', () => {
 });
 
 describe('missed work', () => {
+  it('reaches links beyond the first 15 visible issues from Jira and Rovo', async () => {
+    const jira = new FakeJira('admin');
+    const s = svc('admin', jira);
+    await loadSample(s, 'DEV');
+    const change = (await s.repo.snapshot()).changes.find(c => c.id === 'sample-change-C')!;
+    for (let n = 10; n < 21; n++) {
+      const id = 'extra-' + n;
+      await kv.set(K.change(id), { ...change, id, issueKey: 'ZZ-' + n });
+    }
+    jira.hidden.add('ZZ-19');
+    jira.related.set('ZZ-20', [{ key: KEY.F, relation: 'linked' }]);
+    const graph = new FakeGraph();
+    const missed = new MissedWorkService(s, graph, 'cloud-1');
+    const first = await missed.check();
+    expect(first.checkedIssues).toBe(15);
+    expect(first.nextPage).toBe(2);
+    const last = await missed.check(first.nextPage);
+    expect(last.nextPage).toBeNull();
+    expect(last.reports.map(r => r.issueKey)).toEqual(['ZZ-20']);
+    expect(last.items.map(i => i.key)).toContain(KEY.F);
+    const action = await new RovoActions(s, graph, 'cloud-1').listUnassessedWork({ page: '2' });
+    expect(action.items.map(i => i.issueKey)).toContain(KEY.F);
+    await expect(missed.check(0)).rejects.toThrow(/page/);
+    await expect(missed.check(3)).rejects.toThrow(/page/);
+  });
+
   it('finds F through Jira links, labels the source and never says "none" when nothing could be checked', async () => {
     const jira = new FakeJira('admin');
     const s = svc('admin', jira);

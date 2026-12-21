@@ -119,7 +119,12 @@ modules:
           title: Device name
           type: string
           required: false
-          description: Optional. Every device the user can see is checked.
+          description: Optional. Results include all visible devices, grouped by page.
+        page:
+          title: Page number
+          type: string
+          required: false
+          description: Start at 1. Repeat with nextPage until it is null before summarising all results.
     - key: get-change-history
       name: Get change history
       function: action-history

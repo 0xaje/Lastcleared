@@ -23,12 +23,19 @@ export interface ReleaseView extends ReleaseResult {
 
 /** Pure coordination: snapshot + issues in, release result out. Used by the screen and the validator. */
 export async function releaseCheckFor(s: Snapshot, repo: Repo, issues: Array<Pick<IssueInfo, 'key' | 'summary' | 'status'>>, now: string): Promise<ReleaseView> {
+  if (!issues.length) throw new UserError('No visible issues matched. Check the project, release or label, and your Jira permissions.');
+  const versions = new Map<string, number>();
   const keys = new Set(issues.map((i) => i.key));
   const items: Array<{ change: Snapshot['changes'][number]; assessment: ReturnType<typeof assessIn> }> = [];
   for (const c of s.changes) {
     if (!c.issueKey || !keys.has(c.issueKey) || c.lifecycle === 'withdrawn') continue;
     const baseline = currentBaselineFor(s, c);
-    const lv = baseline ? await repo.ledgerVersion(baseline.id, c.characteristicId) : 0;
+    let lv = 0;
+    if (baseline) {
+      const key = JSON.stringify([baseline.id, c.characteristicId]);
+      lv = versions.get(key) ?? await repo.ledgerVersion(baseline.id, c.characteristicId);
+      versions.set(key, lv);
+    }
     items.push({ change: c, assessment: assessIn(s, c, lv) });
   }
   const withChange = new Set(items.map((i) => i.change.issueKey));
@@ -79,7 +86,7 @@ export class ReleaseService {
     if (!label && (!version || version.length > 255)) throw new UserError('Choose a release (fix version) or enter a label.');
     const scope = label ? `labels = ${jqlString(label)}` : `fixVersion = ${jqlString(version)}`;
     // As the user: they only see issues they may see.
-    const issues = await this.svc.jira.searchAsUser(`project = ${jqlString(projectKey)} AND ${scope} ORDER BY key ASC`, 200);
+    const issues = await this.svc.jira.searchAsUser(`project = ${jqlString(projectKey)} AND ${scope} ORDER BY key ASC`, Number.MAX_SAFE_INTEGER);
     const s = await this.svc.repo.snapshot();
     const view = await releaseCheckFor(s, this.svc.repo, issues, this.svc.now());
     return { projectKey, version: label ? `label ${label}` : version, ...view };

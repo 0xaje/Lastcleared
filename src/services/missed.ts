@@ -2,7 +2,7 @@
 // lists connected work that nobody assessed. Teamwork Graph runs as the current user; Jira issue links
 // are a labelled backup. "No data" is never shown as "nothing missed".
 import type { GraphPort, GraphResult } from '../platform/ports';
-import { LastClearedService } from './service';
+import { LastClearedService, UserError } from './service';
 
 export type CheckStatus = 'found' | 'none' | 'could_not_check';
 
@@ -40,7 +40,9 @@ function status(r: GraphResult): CheckStatus {
 export class MissedWorkService {
   constructor(readonly svc: LastClearedService, readonly graph: GraphPort, readonly cloudId: string | undefined) {}
 
-  async check() {
+  async check(pageInput: unknown = 1) {
+    const page = Number(pageInput);
+    if (!Number.isSafeInteger(page) || page < 1) throw new UserError('Choose a positive page number.');
     const s = await this.svc.repo.snapshot();
     const visible = await this.svc.visibleChanges(s);
     const assessedKeys = new Set([
@@ -48,7 +50,10 @@ export class MissedWorkService {
       ...s.notDevice.map((n) => n.issueKey),
     ]);
     const sourceKeys = [...new Set(visible.filter((c) => c.issueKey && c.lifecycle === 'submitted').map((c) => c.issueKey as string))];
-    const checked = sourceKeys.slice(0, MAX_ISSUES);
+    sourceKeys.sort();
+    const pages = Math.max(1, Math.ceil(sourceKeys.length / MAX_ISSUES));
+    if (page > pages) throw new UserError('This page no longer exists. Start again from page 1.');
+    const checked = sourceKeys.slice((page - 1) * MAX_ISSUES, page * MAX_ISSUES);
     const issueInfo = await this.svc.jira.visibleIssues(checked);
 
     const candidates = new Map<string, MissedItem>();
@@ -117,9 +122,12 @@ export class MissedWorkService {
       development: dev,
       reports,
       checkedIssues: checked.length,
-      skippedIssues: Math.max(0, sourceKeys.length - checked.length),
+      page,
+      pages,
+      totalIssues: sourceKeys.length,
+      nextPage: page < pages ? page + 1 : null,
       teamworkGraphUsed: reports.some((r) => r.teamworkGraph !== 'could_not_check'),
-      note:
+      note: (pages > 1 ? 'Results cover this page only. Check each page for missed work. ' : '') +
         'Teamwork Graph answers as you, so it only shows work you can see. Empty results can also mean missing permission or no connected code tool, so "None found" is not proof that nothing was missed.',
     };
   }

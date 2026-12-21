@@ -167,9 +167,10 @@ export class RovoActions {
     };
   }
 
-  async listUnassessedWork() {
-    const r = await new MissedWorkService(this.svc, this.graph, this.cloudId).check();
+  async listUnassessedWork(payload?: { page?: string | number }) {
+    const r = await new MissedWorkService(this.svc, this.graph, this.cloudId).check(payload?.page);
     return {
+      page: r.page, pages: r.pages, nextPage: r.nextPage, checkedIssues: r.checkedIssues, totalIssues: r.totalIssues,
       overall: r.overall === 'found' ? 'Found' : r.overall === 'none' ? 'None found' : 'Could not check',
       items: r.items.map((i) => ({ issueKey: i.key, summary: i.summary, status: i.status, relation: i.relation, connectedTo: i.connectedTo, source: i.sources.join(' and ') })),
       developmentSignals: r.development.map((d) => ({ issueKey: d.issueKey, kind: d.kind, title: d.title, documented: d.documented })),
