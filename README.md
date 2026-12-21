@@ -72,6 +72,8 @@ Who can do what is checked on the backend for every request, not only by hiding 
 
 ## Data and privacy
 
+Privacy policy: https://one-atlas-ouxo.atlassian.net/wiki/external/OGQ2YWRiOTBlNDBkNDdkZDliNzYzMDI3NDk3ODUwYWY (support: lastcleared.support@gmail.com)
+
 - **Stored:** device baselines and characteristics, changes, question-check answers, decisions and reasons, reopen events, settings, and an activity history. People are stored as Atlassian **account IDs** only, never names or emails.
 - **Never stored:** patient information. The screens say so. Do not enter it.
 - **Personal data reporting:** once a week the daily check reports every stored account ID through Atlassian's Privacy API. For a closed account, every stored copy of its ID is replaced with `account-closed`.

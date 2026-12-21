@@ -70,10 +70,36 @@ function SampleLoader({ onLoaded }: { onLoaded: () => void }) {
   const [project, setProject] = useState<string | undefined>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  useEffect(() => {
-    call<any[]>('projects').then((r) => r.ok && setProjects((r.data || []).filter((p) => p.type === 'software')));
-  }, []);
+  const [loaded, setLoaded] = useState(false);
+  const [listError, setListError] = useState('');
+  const loadProjects = () => {
+    setLoaded(false);
+    setListError('');
+    call<any[]>('projects').then((r) => {
+      if (r.ok) setProjects((r.data || []).filter((p) => p.type === 'software' || p.type === 'business'));
+      else setListError(r.error);
+      setLoaded(true);
+    });
+  };
+  useEffect(loadProjects, []);
   const options = projects.map((p) => ({ label: `${p.name} (${p.key})`, value: p.key }));
+  if (!loaded) return <Loading what="Jira projects" />;
+  if (listError || !projects.length) {
+    return (
+      <Stack space="space.100">
+        <SectionMessage appearance="information" title={listError ? 'LastCleared could not list your Jira projects' : 'No Jira project for the sample yet'}>
+          <Text>
+            {listError
+              ? `${listError} Try again in a moment.`
+              : 'The sample creates 7 ordinary Jira issues, so it needs a Jira software or business project you can create issues in. In Jira, open Projects, then Create project, and choose any software or business template, such as Kanban or Task tracking. Then come back and select Check again.'}
+          </Text>
+        </SectionMessage>
+        <Inline>
+          <Button onClick={loadProjects}>Check again</Button>
+        </Inline>
+      </Stack>
+    );
+  }
   return (
     <Stack space="space.100">
       <Label labelFor="sample-project">Project for the 7 sample Jira issues</Label>

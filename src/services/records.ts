@@ -15,7 +15,7 @@ export type RecordState = 'ok' | 'edited' | 'missing' | 'could_not_check' | 'not
 export const CONFLUENCE_HELP: Record<ConfluenceStatus, string> = {
   ok: 'Confluence is connected.',
   not_connected:
-    'LastCleared cannot reach Confluence. A site admin can connect it: Atlassian Administration > Apps > LastCleared > connect Confluence (or run forge install and choose Confluence). Decisions are still saved in LastCleared.',
+    'LastCleared cannot reach Confluence: this site may not have Confluence, or the app is not connected to it. Decisions are still saved in LastCleared, and everything else works. To get decision records, a site admin adds Confluence to the site and connects LastCleared to it (Atlassian Administration > Apps > LastCleared).',
   no_space: 'Choose a Confluence space under Settings so decision records have somewhere to go.',
   space_not_found: 'The Confluence space in Settings was not found, or the app cannot see it. Check the space key under Settings.',
   error: 'Confluence answered with an error. Try again later. Decisions are still saved in LastCleared.',

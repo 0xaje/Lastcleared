@@ -57,7 +57,9 @@ The *LastCleared Guide* agent answers "Why is this change held?", "Which old app
 The same action layer is exposed through a `rovo:mcp` module. Its main use: a coding agent such as Claude Code calls `check-possible-change` before it edits device code, and learns what the change would do to the total since clearance without saving anything. Tools are off until a site admin turns them on, every tool checks permissions and inputs, and identity comes from Forge context, not from model inputs.
 
 ## Installation link
-(Paste the production installation link here. Do not regenerate it after submitting.)
+(The install link is kept in docs/INSTALL_LINK.private.md on the developer's computer, outside git. Paste it into Devpost.)
+
+Created 21 December 2026. Never select "Generate new link" in the developer console: it permanently disables this one.
 
 ## Configuration instructions
 See `docs/JUDGE_GUIDE.md`. In short: install as a site admin, open **Apps > LastCleared > Settings**, choose a software project and **Load sample data**, then follow the five-minute test. The workflow rule and MCP are optional and need an admin. Everything else works without them.

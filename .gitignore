@@ -54,3 +54,6 @@ Thumbs.db
 # Secrets and local env
 .env
 .env.*
+
+# Private notes kept out of git
+*.private.md

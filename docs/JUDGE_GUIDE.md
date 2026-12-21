@@ -6,7 +6,7 @@ A five-minute test with **fictional** sample data. No real device, company or pa
 
 - A Jira Cloud site where you are a **site admin** (Jira admin is enough for everything after installing).
 - A Jira **software** project to hold 7 sample issues. A new empty project is best.
-- Optional: Confluence on the same site, for decision records. Without it, everything else works and the screens say that Confluence is not set up.
+- Optional: Confluence on the same site, for decision records. Without it, everything else works and the screens say that Confluence cannot be reached. Tested on a second site with no Confluence on 21 December 2026.
 - Optional: Rovo turned on, for the agent.
 
 ## Install (1 minute)
@@ -18,7 +18,7 @@ A five-minute test with **fictional** sample data. No real device, company or pa
 
 ### 1. Load the sample data
 1. In Jira, open **Apps > LastCleared**.
-2. Open the **Settings** tab. Under **Fictional sample data**, pick your software project and choose **Load sample data**. It takes about 15 seconds.
+2. Open the **Settings** tab. Under **Fictional sample data**, pick a Jira software or business project (any project you can create issues in) and choose **Load sample data**. On a brand-new site with no project, the screen says how to create one. It takes about 15 seconds.
 3. Open **Home**. You should see:
    - *Demo Heart Monitor (fictional)*, cleared at 10 seconds heart-rate averaging time, with an example limit of 5 seconds either way.
    - **Earlier decisions that need another look (3).**

@@ -17,7 +17,16 @@ function toPage(data: any): ConfluencePage {
 
 export const forgeConfluence: ConfluencePort = {
   async space(key) {
-    if (!key) return { status: 'no_space' };
+    if (!key) {
+      // Tell "no space chosen yet" apart from "this site has no Confluence the app can reach".
+      try {
+        const probe = await api.asApp().requestConfluence(route`/wiki/api/v2/spaces?limit=1`, { headers: { Accept: 'application/json' } });
+        if (probe.status === 401 || probe.status === 403 || probe.status === 404) return { status: 'not_connected' };
+      } catch {
+        return { status: 'not_connected' };
+      }
+      return { status: 'no_space' };
+    }
     if (!/^[A-Za-z0-9~_-]{1,64}$/.test(key)) return { status: 'space_not_found' };
     let res;
     try {
