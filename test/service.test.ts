@@ -3,6 +3,7 @@ import { MemoryKv } from '../src/storage/kv';
 import { Repo, K } from '../src/storage/repo';
 import { LastClearedService, UserError } from '../src/services/service';
 import { loadSample, resetSample } from '../src/sample/sample';
+import { previewPastChanges } from '../src/core/csv';
 import { FakeJira } from './fakes';
 import { cleanAnswers } from './helpers';
 
@@ -155,14 +156,41 @@ describe('sample data', () => {
     expect(e.assessment.reasonCodes).toContain('QUESTIONS_NEED_REVIEW');
 
     await expect(loadSample(s, 'DEV')).rejects.toThrow(/already loaded/);
+    // A person adds a past change to the sample device, and one to their real device.
+    const sampleBaseline = snap.baselines.find((b) => b.isSample)!;
+    const trend = sampleBaseline.characteristics.find((x) => x.name.includes('trend'))!;
+    await s.addPastChanges(sampleBaseline.id, [{ characteristicId: trend.id, newValue: '100', recordedAt: '2099-01-01' }]);
+    await s.addPastChanges(real.id, [{ characteristicId: real.characteristics[0].id, newValue: '11', recordedAt: '2026-02-01' }]);
     const r = await resetSample(s);
     expect(r.issuesNotDeleted).toEqual([]);
     expect(jira.deleted).toHaveLength(7);
     const after = await s.repo.snapshot();
     expect(after.baselines.map((x) => x.id)).toEqual([real.id]);
-    expect(after.changes).toHaveLength(0);
+    // Only the real device's past change survives; nothing points at the removed sample device.
+    expect(after.changes.map((x) => x.baselineId)).toEqual([real.id]);
     expect(after.reopens).toHaveLength(0);
     expect(await kv.get(K.sample)).toBeUndefined();
+  });
+});
+
+describe('past changes', () => {
+  it('refuses a past change dated before a change that already counts, in the save and in the CSV preview', async () => {
+    const jira = new FakeJira('admin');
+    const s = svc('admin', jira);
+    await loadSample(s, 'DEV');
+    const snap = await s.repo.snapshot();
+    const b = snap.baselines.find((x) => x.isSample)!;
+    const trend = b.characteristics.find((x) => x.name.includes('trend'))!;
+    // Sample G (documented now) already counts on the trend window. An earlier past change would rewrite its step.
+    await expect(s.addPastChanges(b.id, [{ characteristicId: trend.id, newValue: '95', recordedAt: '2026-03-01' }])).rejects.toThrow(/already counts from/);
+    const preview = previewPastChanges(`characteristic,new value,date\n${trend.name},95,2026-03-01\n${trend.name},96,2099-01-01`, b, { changes: snap.changes, decisions: snap.decisions });
+    expect(preview.errors.map((e) => e.line)).toEqual([2]);
+    expect(preview.rows.map((r) => r.line)).toEqual([3]);
+    // A later past change is fine, and nothing that already counted changes its step.
+    const before = await s.ledger(b.id, trend.id);
+    await s.addPastChanges(b.id, [{ characteristicId: trend.id, newValue: '96', recordedAt: '2099-01-01' }]);
+    const after = await s.ledger(b.id, trend.id);
+    expect(after.rows.slice(0, before.rows.length).map((r: any) => r.step)).toEqual(before.rows.map((r: any) => r.step));
   });
 });
 

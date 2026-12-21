@@ -1,6 +1,7 @@
 // CSV import (past changes) and safe CSV export. No Forge imports.
 import { isDecimal } from './decimal';
-import type { Baseline } from './types';
+import type { Baseline, Change, Decision } from './types';
+import { pastChangeTooEarly, pastChangeTooEarlyMessage } from './ledger';
 
 /** Parses RFC 4180 CSV: quoted fields, doubled quotes, CRLF or LF. */
 export function parseCsv(text: string, maxRows = 1000): string[][] {
@@ -71,7 +72,7 @@ const HEADER_ALIASES: Record<string, keyof PastChangeRow> = {
  * characteristic (id or exact name), new value, date (YYYY-MM-DD), note (optional).
  * Nothing is saved here; the screen shows this preview first.
  */
-export function previewPastChanges(text: string, baseline: Baseline): CsvPreview {
+export function previewPastChanges(text: string, baseline: Baseline, existing?: { changes: Change[]; decisions: Decision[] }): CsvPreview {
   const errors: CsvPreview['errors'] = [];
   let table: string[][];
   try {
@@ -102,6 +103,10 @@ export function previewPastChanges(text: string, baseline: Baseline): CsvPreview
       return errors.push({ line, message: 'The date must be YYYY-MM-DD.' });
     }
     if (recordedAt < baseline.clearedOn) return errors.push({ line, message: `${recordedAt} is before the clearance date ${baseline.clearedOn}.` });
+    if (existing) {
+      const latest = pastChangeTooEarly(baseline, ch.id, existing.changes, existing.decisions, recordedAt);
+      if (latest) return errors.push({ line, message: pastChangeTooEarlyMessage(ch.name, latest) });
+    }
     const note = get('note').slice(0, 300) || undefined;
     rows.push({ line, characteristicId: ch.id, characteristicName: ch.name, newValue, recordedAt, note });
   });

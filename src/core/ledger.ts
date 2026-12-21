@@ -194,3 +194,24 @@ export function buildLedger(
     rows,
   };
 }
+
+/**
+ * A past change must come after every change already counted on that characteristic.
+ * Inserting one earlier would change the step and total that later decisions were based on.
+ * Returns the date (YYYY-MM-DD) of the latest counted change, or null when the date is fine.
+ */
+export function pastChangeTooEarly(
+  baseline: Baseline,
+  characteristicId: string,
+  changes: Change[],
+  decisions: Decision[],
+  recordedAt: string,
+): string | null {
+  const counted = countedChanges(baseline, characteristicId, changes, decisions);
+  const latest = counted.length ? counted[counted.length - 1].orderAt.slice(0, 10) : null;
+  return latest && recordedAt <= latest ? latest : null;
+}
+
+export function pastChangeTooEarlyMessage(name: string, latest: string): string {
+  return `A change to "${name}" already counts from ${latest}. Past changes must be dated after it, so earlier decisions keep the numbers they were based on. Record a later change on a Jira issue instead.`;
+}

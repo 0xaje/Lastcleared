@@ -3,7 +3,7 @@
 import { assessChange, checkLedgerVersion, type Assessment } from '../core/calculate';
 import { checkDecision, MIN_REASON_LENGTH, OUTCOMES } from '../core/decisions';
 import { isDecimal } from '../core/decimal';
-import { buildLedger, effectiveDecision, findCharacteristic, decisionsForChange, type Ledger } from '../core/ledger';
+import { buildLedger, effectiveDecision, findCharacteristic, decisionsForChange, pastChangeTooEarly, pastChangeTooEarlyMessage, type Ledger } from '../core/ledger';
 import {
   ALL_QUESTIONS,
   FLOW_QUESTIONS,
@@ -876,6 +876,8 @@ export class LastClearedService {
       const recordedAt = cleanText(row.recordedAt, 'Date', { required: true, max: 10 });
       if (!/^\d{4}-\d{2}-\d{2}$/.test(recordedAt)) throw new UserError('Dates must be YYYY-MM-DD.');
       if (recordedAt < baseline.clearedOn) throw new UserError(`A past change on ${recordedAt} is before the clearance date ${baseline.clearedOn}.`);
+      const latest = pastChangeTooEarly(baseline, characteristic.id, working.changes, working.decisions, recordedAt);
+      if (latest) throw new UserError(pastChangeTooEarlyMessage(characteristic.name, latest));
       const ledger = buildLedger(baseline, characteristic, working.changes, working.decisions);
       const change: Change = {
         id: this.newId(),

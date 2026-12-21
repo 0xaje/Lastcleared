@@ -160,7 +160,10 @@ export async function resetSample(service: LastClearedService) {
   // Remove every record marked as sample, including ones created later from sample screens.
   const keys = new Set<string>(manifest?.recordKeys ?? []);
   for (const b of s.baselines) if (b.isSample) keys.add(K.baseline(b.id));
-  for (const c of s.changes) if (c.isSample) keys.add(K.change(c.id));
+  // Changes a person recorded against the sample device (past changes, edits on sample issues) go too:
+  // they cannot stand without the sample baseline.
+  const sampleBaselines = new Set(s.baselines.filter((b) => b.isSample).map((b) => b.id));
+  for (const c of s.changes) if (c.isSample || sampleBaselines.has(c.baselineId)) keys.add(K.change(c.id));
   for (const d of s.decisions) if (d.isSample) keys.add(K.decision(d.id));
   for (const e of s.reopens) if (e.isSample) keys.add(K.reopen(e.id));
   // Changes recorded by people on sample issues are sample too.

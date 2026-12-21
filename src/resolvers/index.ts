@@ -100,9 +100,10 @@ define('previewPastChanges', async (s, p) => {
   await s.requireReviewer();
   const csv = typeof p.csv === 'string' ? p.csv : '';
   if (csv.length > 100_000) throw new UserError('The CSV is too large. Import at most 200 rows at a time.');
-  const baseline = currentBaselines((await s.repo.snapshot()).baselines).find((b) => b.id === p.baselineId);
+  const snap = await s.repo.snapshot();
+  const baseline = currentBaselines(snap.baselines).find((b) => b.id === p.baselineId);
   if (!baseline) throw new UserError('Choose a current device baseline.', 'not_found');
-  return previewPastChanges(csv, baseline);
+  return previewPastChanges(csv, baseline, { changes: snap.changes, decisions: snap.decisions });
 });
 define('publishBaseline', (s, p) => records(s).publishBaseline(String(p.baselineId ?? '')));
 define('baselinePages', async (s) => (await records(s).checkRecords()).filter((r) => r.kind === 'baseline'));
