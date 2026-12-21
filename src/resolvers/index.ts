@@ -12,6 +12,7 @@ import { ReleaseService } from '../services/release';
 import { MissedWorkService } from '../services/missed';
 import { ReportsService } from '../services/reports';
 import { SetupService } from '../services/setup';
+import { AlertService } from '../services/alerts';
 import { previewPastChanges } from '../core/csv';
 import { loadSample, resetSample } from '../sample/sample';
 
@@ -112,6 +113,12 @@ define('activity', (s) => s.activityLog());
 define('projects', (s) => s.jira.projects());
 define('loadSample', (s, p) => loadSample(s, String(p.projectKey ?? '')));
 define('resetSample', (s) => resetSample(s));
+// Runs the same daily check the scheduled trigger runs, on demand. Jira admins only.
+define('runDailyCheck', async (s) => {
+  await s.requireAdmin();
+  const run = await new AlertService(s.repo, forgeJira, forgeConfluence).daily();
+  return { problemsFound: run.problemsFound, commentsPosted: run.commentsPosted, shippedFound: run.shippedFound, error: run.error ?? null };
+});
 define('setupCheck', (s, _p, ctx) => new SetupService(s, records(s), forgeGraph, ctx.cloudId).check());
 
 // Releases

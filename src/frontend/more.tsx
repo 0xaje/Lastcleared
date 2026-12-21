@@ -667,6 +667,22 @@ export function SetupCheck() {
   const [rovoOn, setRovoOn] = useState<boolean | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [daily, setDaily] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function runDaily() {
+    setBusy(true);
+    setDaily(null);
+    const r = await call('runDailyCheck');
+    setBusy(false);
+    if (!r.ok) return setDaily({ ok: false, text: r.error });
+    const d = r.data;
+    setDaily(
+      d.error
+        ? { ok: false, text: `The daily check ran but hit a problem: ${d.error}` }
+        : { ok: true, text: `Daily check finished: ${d.problemsFound} problem(s) found, ${d.commentsPosted} new Jira comment(s), ${d.shippedFound} change(s) found shipped without a decision. A problem is only commented on once.` },
+    );
+    load();
+  }
 
   async function load() {
     setBusy(true);
@@ -699,10 +715,20 @@ export function SetupCheck() {
           <Heading as="h3" size="small">
             Setup check
           </Heading>
-          <Button appearance="subtle" isDisabled={busy} onClick={load}>
-            Check again
-          </Button>
+          <Inline space="space.100">
+            <Button appearance="subtle" isDisabled={busy} onClick={runDaily}>
+              Run the daily check now
+            </Button>
+            <Button appearance="subtle" isDisabled={busy} onClick={load}>
+              Check again
+            </Button>
+          </Inline>
         </Inline>
+        {daily ? (
+          <SectionMessage appearance={daily.ok ? 'success' : 'error'} title={daily.ok ? 'Daily check ran' : 'Daily check problem'}>
+            <Text>{daily.text}</Text>
+          </SectionMessage>
+        ) : null}
         <DynamicTable
           label="Setup check"
           head={{ cells: [{ key: 'w', content: 'Part' }, { key: 's', content: 'State' }, { key: 'd', content: 'Details and fix' }] }}

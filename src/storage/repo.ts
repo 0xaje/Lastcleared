@@ -1,5 +1,6 @@
 // Records in storage, by key prefix. Current state is always derived from these records.
 import type { Kv, TxOp } from './kv';
+import { keyPart } from './kv';
 import type { ActivityEvent, Baseline, Change, Decision, ReopenEvent, Sensitivity } from '../core/types';
 
 export interface Settings {
@@ -87,7 +88,7 @@ export const K = {
   ledgerMarker: (baselineId: string, characteristicId: string, n: number) =>
     `lv:${baselineId}:${characteristicId}:${String(n).padStart(8, '0')}`,
   ledgerPrefix: (baselineId: string, characteristicId: string) => `lv:${baselineId}:${characteristicId}:`,
-  comment: (issueKey: string, problem: string) => `cm:${issueKey}:${problem}`,
+  comment: (issueKey: string, problem: string) => `cm:${keyPart(issueKey)}:${keyPart(problem)}`,
   decisionRecord: (decisionId: string) => `cf:${decisionId}`,
   baselinePage: (deviceId: string) => `cp:${deviceId}`,
   dailyRun: 'daily-run',

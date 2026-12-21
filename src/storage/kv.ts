@@ -21,6 +21,19 @@ export interface Kv {
 
 export const MAX_TX_OPS = 25;
 
+/** Forge KVS accepts only these characters in a key, at most 500 of them. */
+export const KEY_PATTERN = /^(?!\s+$)[a-zA-Z0-9:._\s#-]+$/;
+export const MAX_KEY_LENGTH = 500;
+
+/** Turns any text into a valid key part: disallowed characters become "_". */
+export function keyPart(text: string): string {
+  return text.replace(/[^a-zA-Z0-9:._#-]/g, '_');
+}
+
+function checkKey(key: string) {
+  if (!KEY_PATTERN.test(key) || key.length > MAX_KEY_LENGTH) throw new Error(`Invalid storage key: ${key}`);
+}
+
 /** Splits operations into transactions of at most 25. Each chunk is atomic; the whole set is not. */
 export async function transactChunked(kv: Kv, ops: TxOp[]): Promise<void> {
   for (let i = 0; i < ops.length; i += MAX_TX_OPS) {
@@ -35,9 +48,11 @@ export class MemoryKv implements Kv {
     return v === undefined ? undefined : (structuredClone(v) as T);
   }
   async set<T>(key: string, value: T) {
+    checkKey(key);
     this.data.set(key, structuredClone(value));
   }
   async create<T>(key: string, value: T) {
+    checkKey(key);
     if (this.data.has(key)) return false;
     this.data.set(key, structuredClone(value));
     return true;
@@ -55,6 +70,7 @@ export class MemoryKv implements Kv {
     if (ops.length > MAX_TX_OPS) throw new Error('Too many operations in one transaction');
     const keys = new Set<string>();
     for (const op of ops) {
+      checkKey(op.key);
       if (keys.has(op.key)) throw new Error(`Key used twice in one transaction: ${op.key}`);
       keys.add(op.key);
     }
