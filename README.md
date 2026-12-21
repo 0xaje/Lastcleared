@@ -1,43 +1,347 @@
+<div align="center">
+
 # LastCleared
 
-**Every change passed. Together, they made a different device.**
+### Every change passed. Together, they made a different device.
 
-LastCleared is an Atlassian Forge app for Jira and Confluence, for teams that build FDA-cleared medical device software. It adds up every software change made since the FDA last cleared the device (its 510(k) clearance, the FDA's premarket clearance for a device), compares the total with limits the company set, and holds a new change when the total goes too far. It also shows which **earlier** decisions need another look because of the new change.
+A cumulative change ledger inside Jira for teams that build FDA-cleared medical software.
+It adds up every change since the last clearance. When the total goes too far,
+it holds the new change **and reopens the earlier decisions that no longer stand.**
 
-Plain code does the arithmetic. A named reviewer makes every decision. LastCleared never says a change is compliant, and it is not an FDA tool, software validation, or a 21 CFR Part 11 electronic signature system. It records decisions.
+[![CI](https://github.com/0xaje/Lastcleared/actions/workflows/ci.yml/badge.svg)](https://github.com/0xaje/Lastcleared/actions/workflows/ci.yml)
+![97 tests](https://img.shields.io/badge/tests-97%20passing-2ea44f)
+![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
+![Runs on Atlassian](https://img.shields.io/badge/Runs%20on%20Atlassian-eligible-0052CC)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
+![Rovo agent, skill, MCP](https://img.shields.io/badge/Rovo-agent%20%C2%B7%20skill%20%C2%B7%20MCP-6554C0)
+![Teamwork Graph](https://img.shields.io/badge/Teamwork%20Graph-API-36B37E)
 
-## The problem
+**[Demo video](#demo-video)** · **[The story in 30 seconds](#the-story-in-30-seconds)** · **[Try it in 5 minutes](#try-it-in-5-minutes)** · **[How it works](#how-it-works)** · **[What it will never do](#what-lastcleared-will-never-do)**
 
-The FDA clears one version of a device. After that, the company decides for each software change whether it needs a new 510(k). FDA guidance (*Deciding When to Submit a 510(k) for a Software Change to an Existing Device*, 2017) says changes should be compared with the last cleared device **separately and together**. Jira reviews tickets one at a time, so the total is easy to miss: three changes of +2 seconds each look fine on their own, but together they are +6 seconds, past a +5 second limit.
+<img src="docs/images/issue-panel-held.jpg" alt="The LastCleared panel on a Jira issue: Held. This change +2 s, total since clearance +6 s, past the company limit of 5 s." width="900">
 
-## What it does
+</div>
+
+---
+
+## The story in 30 seconds
+
+The FDA clears **one version** of a medical device. After that, the company keeps shipping small software changes. For each one it decides: does this need a new FDA clearance (a **510(k)**), or can we write down our reasoning and carry on (**document to file**)?
+
+Jira reviews those changes **one ticket at a time.** FDA guidance asks companies to compare changes with the last cleared device **separately and together.** Teams get caught on the "together" part.
+
+| | Change | Value | This change | Total since clearance | Company limit ±5 s | Result |
+|---|---|---:|---:|---:|---|---|
+| **A** | Smoother heart-rate readout | 10 → 12 s | +2 s | +2 s | within | Documented ✓ |
+| **B** | Fewer jumps on noisy leads | 12 → 14 s | +2 s | +4 s | within | Documented ✓ |
+| **C** | Steadier display in paediatric mode | 14 → 16 s | +2 s | **+6 s** | **over** | **Held. A and B reopen** |
+
+Each change was "+2 seconds, fine." Together they are +6 seconds. The software no longer matches the device the FDA cleared.
+
+Most tools ask *"Is this change okay?"* LastCleared also asks ***"Are the decisions we already made still okay?"*** That second question is the heart of the product.
+
+> The sample device, its numbers and its limits are fictional. Limits belong to the company, with an owner and a written reason. The FDA does not set them.
+
+---
+
+## Demo video
+
+**Watch the demo (under 5 minutes):** *(YouTube link added on submission)*
+
+| Time | Scene |
+|---|---|
+| 0:00 | Three changes that each look harmless |
+| 0:25 | Change C is held at +6 s |
+| 0:50 | A and B reopen, with the reason |
+| 1:25 | The reviewer decides; the Confluence record appears |
+| 2:00 | The release is blocked, then allowed |
+| 2:30 | Teamwork Graph finds work nobody assessed |
+| 3:00 | The Rovo agent explains a hold |
+| 3:30 | A coding agent checks a change through MCP before writing code |
+| 4:05 | Who it is for, and what it never does |
+
+---
+
+## Walk through it
+
+Every screenshot below comes from the real app on an Atlassian Cloud site with the fictional sample loaded. Nothing is mocked.
+
+### 1. The change is held, and the reason is in plain words
+
+The engineer records what changes: averaging time from 14 to 16 seconds. LastCleared shows the two numbers that matter, **this change (+2 s)** and **the total since clearance (+6 s)**, with the cleared value, the limit and the next step.
+
+<img src="docs/images/issue-panel-held.jpg" alt="Issue panel: Held, +2 s, +6 s, over the limit" width="850">
+
+### 2. Earlier decisions reopen
+
+The new change pushed the total past the limit, so the decisions on A and B **reopen**. Each one shows the old reason, the total at that time, what is different now and which change caused it. A third decision (on the trend window) reopens for another reason: **its reasoning relied on the averaging time**, and C changes that.
+
+<img src="docs/images/issue-panel-reopened.jpg" alt="Reopened decisions with Reaffirm and Replace buttons" width="850">
+
+The reviewer must **Reaffirm** or **Replace** each one, with a written reason. The new change stays held until every reopened decision is dealt with. Old decisions are never edited or deleted. Each review is added to the history as a new event.
+
+### 3. An FDA question check in plain language
+
+The questions follow FDA's 2017 guidance on software changes, in our own words, with a link to the source. Every answer needs a short reason. "Not sure" is always allowed, and it holds the change. Results only **point toward** an outcome.
+
+<img src="docs/images/question-check.jpg" alt="FDA question check with Yes, No, Not sure and a reason for each" width="850">
+
+### 4. "What if?" before anyone writes code
+
+Ask what a possible value would do to the total. Nothing is saved. Here, 15 seconds would land exactly at the limit (+5 s), which counts as within it.
+
+<img src="docs/images/what-if.jpg" alt="What-if check: 15 s would make the total +5 s" width="850">
+
+### 5. Fix the change, review it, decide
+
+The team edits C to 15 seconds. The total becomes **+5 s**. The limit reopens on A and B close on their own, and the history records why. Only the trend-window decision still needs a look. The reviewer reaffirms it, then records a decision on C.
+
+<img src="docs/images/issue-panel-edited.jpg" alt="After editing C to 15 s: +1 s, total +5 s" width="850">
+<img src="docs/images/reaffirmed.jpg" alt="A and B closed on their own; the trend window decision reaffirmed with a reason" width="850">
+
+### 6. A decision record in Confluence, linked to the issue
+
+<img src="docs/images/issue-panel-documented.jpg" alt="Documented to file: nothing to do, this change can be released" width="850">
+
+Each decision writes a readable Confluence record and links it to the Jira issue. LastCleared checks the record later. It warns if someone **edited** or **deleted** it, and it can recreate a deleted record.
+
+<img src="docs/images/confluence-record.jpg" alt="Confluence decision record with the change, total and company limit" width="850">
+
+### 7. The ledger: every change, in order, against the limits
+
+<img src="docs/images/ledger.jpg" alt="Ledger chart: the waiting change crosses the upper limit" width="850">
+
+Choose a device and characteristic. Each total opens to show exactly which changes it includes. Reversals bring the total back down and stay visible.
+
+### 8. Releases: checked separately **and** together
+
+Pick a Jira release or a label. LastCleared checks every issue on its own and all their changes together, and lists exactly what stops the release. A Jira workflow rule uses the same check to block the release step.
+
+<img src="docs/images/releases-blocked.jpg" alt="Release blocked by 7 problems" width="850">
+<img src="docs/images/releases-after.jpg" alt="After the review, C is Ready and 3 problems remain" width="850">
+
+### 9. Missed work, found through Teamwork Graph
+
+LastCleared looks for work connected to an assessed change that nobody assessed: parent, child, blocking and linked issues, pull requests and deployments. Jira issue links are a labelled backup. Every result says **Found**, **None found** or **Could not check**, and where it came from. An empty result is never shown as "nothing missed".
+
+<img src="docs/images/missed-work.jpg" alt="Missed work: MOBL-77 found via Teamwork Graph and Jira links" width="850">
+
+### 10. Ask Rovo, get the same numbers as the screen
+
+The **LastCleared Guide** agent explains holds and reopened decisions using the app's own actions. It reads. It never decides.
+
+<img src="docs/images/rovo-agent.jpg" alt="Rovo agent: MOBL-74 is held because the total would be +6 s; MOBL-72, 73 and 78 need another look" width="850">
+
+### 11. A coding agent checks before it edits device code (MCP)
+
+The same actions are available through `rovo:mcp`. An outside AI tool, signed in through Atlassian, called `check-possible-change` on the live site and got back this real response:
+
+```json
+{
+  "saved": false,
+  "note": "What-if only. Nothing was saved. A person still decides on any real change.",
+  "characteristic": "Heart-rate averaging time",
+  "clearedValue": "10 s",
+  "currentValue": "14 s",
+  "possibleNewValue": "16 s",
+  "thisChange": "+2 s",
+  "totalSinceClearance": "+6 s",
+  "wouldBe": "Held",
+  "earlierDecisionsThatWouldReopen": ["MOBL-72", "MOBL-73", "MOBL-78"],
+  "boundary": "LastCleared does the arithmetic with company-set limits; a named reviewer decides. Nothing here is a compliance finding or an FDA decision."
+}
+```
+
+### 12. Setup check, light and dark
+
+Settings shows whether Jira, Confluence, the workflow rule, triggers, Teamwork Graph, Rovo and MCP are ready, with a fix for each problem.
+
+<img src="docs/images/setup-check.jpg" alt="Setup check: every part Ready or Optional, with a fix" width="850">
+
+<img src="docs/images/home-dark.jpg" alt="Home in dark theme" width="420"> <img src="docs/images/ledger-dark.jpg" alt="Ledger in dark theme" width="420">
+
+---
+
+## Who it is for
+
+| Person | Their question | What LastCleared gives them |
+|---|---|---|
+| **Regulatory or quality lead** | Does what we ship still match what was cleared? | The running total, held changes, reopened decisions and records |
+| **Engineer** | Will this change raise a regulatory question? | A check inside the Jira issue, and "what if?" before coding |
+| **Release manager** | Can this release go out? | One release view with everything still open |
+| **Auditor or consultant** | How was each decision made? | A history that is added to and never overwritten, plus CSV and Confluence records |
+
+LastCleared is built for small and mid-size companies that sell 510(k)-cleared software devices in the US and plan their work in Jira, such as AI imaging and patient monitoring companies.
+
+---
+
+## Try it in 5 minutes
+
+Judges: the install link is on the Devpost page. Full steps are in **[docs/JUDGE_GUIDE.md](docs/JUDGE_GUIDE.md)**.
+
+1. Install LastCleared on your site. You need to be a site admin.
+2. Open **Apps → LastCleared**, go to **Settings** and choose **Load sample data**. Pick any Jira software or business project. The sample creates seven ordinary issues.
+3. Open the held change (C) and read why it is held.
+4. Open the **Reopened** tab and reaffirm or replace A and B.
+5. Edit C to 15 seconds and watch the total change to +5 s.
+6. Record a decision and open its Confluence record.
+7. Open **Missed work**, then ask the **LastCleared Guide** agent in Rovo why a change is held.
+
+LastCleared works without Confluence, Rovo or the workflow rule. Each missing part says so on the screen and in the setup check. We tested this on a clean second site with no Confluence and no Rovo.
+
+---
+
+## How it works
+
+```mermaid
+flowchart LR
+    subgraph Jira
+      P[Issue panel]
+      G[Global page]
+      V[Workflow rule]
+      T[Issue triggers and daily check]
+    end
+    subgraph AI[Rovo and outside AI tools]
+      A[LastCleared Guide agent]
+      S[cumulative-change-review skill]
+      M[MCP server]
+    end
+    P --> SV
+    G --> SV
+    V --> SV
+    T --> SV
+    A --> RA
+    S --> RA
+    M --> RA
+    RA[Shared actions: read, what-if, draft only] --> SV[Services with permission checks]
+    SV --> C[src/core: one pure TypeScript calculation]
+    SV --> KV[(Forge storage)]
+    SV --> CF[Confluence records]
+    SV --> TG[Teamwork Graph]
+```
+
+**One calculation, everywhere.** The issue panel, ledger, release view, workflow rule, triggers, Rovo actions and MCP tools all call the same pure TypeScript in `src/core`, which has no Forge imports. That is why the agent's numbers always match the screen.
+
+**Exact arithmetic.** Decimals are stored as scaled integers, so 0.1 + 0.2 is exactly 0.3. A total exactly at the limit is within it. Different units are never converted; the change is marked *Cannot assess*.
+
+**History is added to, never rewritten.** Decisions, reopen events and activity are new records. The current state is always worked out from them and never stored as a second source of truth.
+
+**Safe when things go wrong.** If two people save changes at the same moment, the second one must refresh (a ledger-version marker written with `FAIL_IF_EXISTS`). If anything is missing, out of date or unreadable, the change is held, never shown as safe.
+
+### Atlassian platform features used
+
+| Feature | What it does in LastCleared |
+|---|---|
+| `jira:issuePanel`, `jira:issueContext` | Record, assess and review a change on the issue |
+| `jira:globalPage` | Home, Devices, Ledger, Reopened, Releases, Missed work, Reports, Settings |
+| `jira:workflowValidator` | Blocks a release step when a change is not ready, with a clear message |
+| `trigger` (issue events) | Re-checks a change when its issue changes |
+| `scheduledTrigger` | Daily check for changes shipped without a decision, waiting decisions and edited records; one Jira comment per new problem |
+| Forge storage | Baselines, changes, decisions, reopen events, history |
+| Confluence REST API | Baseline pages, decision records, evidence summary |
+| Teamwork Graph API | Missed linked work, pull requests and deployments, run as the current user |
+| `rovo:agent`, `rovo:skill`, `action` | The LastCleared Guide agent, the reusable `cumulative-change-review` skill and nine shared actions |
+| `rovo:mcp` | The same actions for outside AI tools, off until a site admin turns them on |
+| Personal data reporting | Weekly report of stored account IDs; closed accounts erased |
+
+UI Kit only. No outside server, no external database, no paid AI key. The Forge CLI reports the app as eligible for **Runs on Atlassian**.
+
+---
+
+## What LastCleared will never do
+
+- **It never decides that a change is compliant.** Code does the arithmetic. A qualified, named person decides.
+- **AI never calculates a total, sets a state or records a decision.** The agent and MCP tools can explain, run "what if" and create a draft. There is **no** tool to approve, document, reaffirm, replace, change a limit or edit a baseline. Identity always comes from Forge context, never from what a model sends.
+- **It never presents a limit as an FDA number.** Every limit has an owner, a reason and a date.
+- **It never turns "no data" into "nothing missed".**
+- It is not FDA approval, not validated software and not a 21 CFR Part 11 electronic signature system. It keeps **recorded decisions**.
+- It covers software changes to 510(k)-cleared devices in the US. Labeling and other non-software changes follow different FDA guidance, and device-specific guidance may take priority.
+
+FDA sources: [Deciding When to Submit a 510(k) for a Software Change to an Existing Device (2017)](https://www.fda.gov/media/99785/download) · [Deciding When to Submit a 510(k) for a Change to an Existing Device (2017)](https://www.fda.gov/media/99812/download)
+
+---
+
+## Everything it does
 
 | Area | What you get |
 |---|---|
-| **Issue panel** | Record what a change does to a device characteristic, answer a plain-language FDA question check, and see **This change** and **Total since clearance** with the cleared value and limit. The state and the reason are always shown in words. |
-| **Reopened decisions** | When the total crosses a limit, or something an earlier decision relied on changes, the earlier decisions reopen. A reviewer reaffirms or replaces each one with a reason. The new change stays held until they are all dealt with. |
-| **Ledger** | Every counted change in order, with starting value, new value, step and running total, a chart against the limits, and exactly which changes each total includes. |
-| **Devices** | Versioned cleared baselines: number, text or yes/no characteristics, separate increase and decrease limits, each with an owner, reason and date. Past changes by hand or CSV import with a preview. A new FDA clearance starts a new baseline version and keeps the old history. |
-| **Decisions and records** | Document to file, New 510(k) likely, or More evidence needed, each with a required reason, reviewer and time. Decisions are added, never overwritten. Each one can be written to a Confluence record linked to the Jira issue, and LastCleared detects when a record is edited or deleted. |
-| **Releases** | A release view that checks every change in a Jira release (fix version) or label, separately and all together, and lists exactly what blocks it. A Jira workflow rule blocks the release step using the same check. |
-| **Missed work** | Teamwork Graph finds parent, child, blocking and linked work, pull requests and deployments connected to assessed changes that nobody assessed. Jira issue links are a labelled backup. Results are **Found**, **None found** or **Could not check**, never "nothing missed". |
-| **Alerts** | Jira triggers react when an issue changes. A daily check finds changes that shipped without a decision, waiting decisions, edited records and unassessed done work, and posts one Jira comment per new problem. |
-| **Reports** | CSV export of the ledger and decisions (formula-safe), a printable evidence summary in Confluence, and a **Changes since last clearance** draft list to help prepare a future 510(k). |
-| **Rovo agent, skill and actions** | *LastCleared Guide* answers "Why is this change held?", "Which old approvals need another look?" and "What would changing this to 16 seconds do?" using nine shared actions. The `cumulative-change-review` skill can be used by other agents. |
-| **MCP** | The same actions are exposed through `rovo:mcp`, so a coding agent can run `check-possible-change` before it edits device code. |
+| **Cleared baselines** | Versioned devices with number, text or yes/no characteristics. Separate increase and decrease limits, each with an owner, reason and date. Sensitivity: standard, alarm, algorithm, input or platform. A new FDA clearance starts a new baseline version and keeps the old history. Published as a Confluence page. |
+| **Past changes** | Entered by hand or imported from CSV, with a preview that rejects bad rows. |
+| **Change assessment** | One or more characteristic changes per issue, the FDA question check, evidence links, and "Not a device change" with a reason. Editing an assessed change holds it again. Sensitive types, and text or yes/no values, always go to a person. |
+| **Reopened decisions** | Three causes: the total crossed a limit, the reasoning of an earlier decision was affected, or the baseline changed. Reaffirm or Replace, each with a reason. A reopen closes on its own, with the reason recorded, if its cause is withdrawn or edited away. The same change never reopens the same decision twice. |
+| **Decisions and records** | Document to file, New 510(k) likely, or More evidence needed, with a required reason, reviewer and time. A Confluence record linked to the issue, with edit and delete detection. |
+| **Ledger** | Every counted change, its step and running total, and a chart against the limits, by device and characteristic. |
+| **Releases** | By fix version or label, separately and together, with the exact blockers. Works with or without the workflow rule. |
+| **Missed work** | Teamwork Graph, with Jira links as a labelled backup, and one click to start an assessment. |
+| **Alerts** | Issue triggers and a daily check. One Jira comment per new problem, with no repeats. |
+| **Reports** | CSV export of the ledger and decisions (safe from spreadsheet formulas), a printable evidence summary, and a *Changes since last clearance* draft list to help prepare a future 510(k). |
+| **Rovo and MCP** | An agent, a skill, nine shared actions and an MCP server. |
+| **Sample data** | One click loads a fictional device and seven ordinary-looking issues. One click removes only the sample. |
 
-There is **no** action, agent tool or MCP tool that decides, documents, reaffirms, replaces, changes a limit or edits a baseline. Those happen only on the LastCleared screens, by a named reviewer, with identity taken from Forge context.
+---
 
-## How it is built
+## Tested
 
-- **Forge UI Kit** for the issue panel and the global page. No Custom UI, no outside server, no external database, no paid AI key. The Forge CLI reports the app as eligible for **Runs on Atlassian**.
-- **`src/core`**: pure TypeScript with no Forge imports. The calculation, the FDA question check, reopening rules, the release check and CSV handling. Exact decimals (scaled BigInt), so 0.1 + 0.2 = 0.3. Every screen, trigger, workflow rule, Rovo action and MCP tool uses this same code.
-- **Forge storage (KVS)** for baselines, changes, decisions, reopen events and activity history. State is always worked out from these records, never saved as a second source of truth. Two changes saved at the same moment cannot both use the same starting value (ledger-version markers created with `FAIL_IF_EXISTS`).
-- **Jira REST API, Confluence REST API, Teamwork Graph API** behind small ports in `src/platform`, so services are tested with fakes.
-- 97 automated tests (`npm test`).
+- **97 automated tests** (`npm test`) cover:
+  - every calculation case, including 0.1 + 0.2, exactly at the limit, mismatched units, an out-of-date starting value, two saves at once, withdrawn and replaced changes, and new baseline versions
+  - every path through the question check
+  - every way a decision reopens, closes or must not repeat
+  - permissions for each role, and CSV files with bad data
+  - proof that Rovo and MCP actions cannot record decisions
+- **On real Atlassian sites**, recorded as they were run:
+  - The full A, B, C story on the development site: the edit to 15 s, reaffirm, the decision and the Confluence record.
+  - An install from the judges' install link on a **second, clean site** with no projects, no Confluence and no Rovo. The empty-site message, sample load, C held at +6 s, A and B reopened, reaffirm and the "cannot reach Confluence" message all worked.
+  - The workflow rule blocked a held change and let a documented one through.
+  - A Confluence record deleted by hand was detected and recreated.
+  - An outside MCP client signed in, listed all nine tools and ran `check-possible-change`. Values that are not plain numbers, and issues the user cannot see, were refused.
+  - Keyboard only (visible focus, arrow keys between tabs, reaffirm with Enter) and dark theme.
+
+---
+
+## Permissions and privacy
+
+| Scope | Why |
+|---|---|
+| `storage:app` | Store baselines, changes, decisions and history |
+| `report:personal-data` | Report stored account IDs to Atlassian and erase closed accounts |
+| `read:jira-work` | Read issues, releases, links and statuses |
+| `write:jira-work` | One comment per new problem, record links, and the fictional sample issues |
+| `read:jira-user` | Show reviewer and limit-owner names |
+| `read:page:confluence`, `write:page:confluence`, `read:space:confluence` | Baseline pages and decision records (Confluence is optional) |
+| `read:graph:issue:jira`, `read:graph:pull-request:external`, `read:graph:deployment:external`, `read:graph:repository:external` | Teamwork Graph queries for missed work |
+
+Every request is checked on the backend. Hiding a button is never the only check.
+
+| Action | Who |
+|---|---|
+| View | People who can see the related Jira project and issue |
+| Draft a change | People who can edit the issue |
+| Baselines, limits, decisions, reopened reviews | Named reviewers (Jira admins until reviewers are named) |
+| Settings, sample data | Jira admins |
+
+- **Stored:** baselines, changes, answers, decisions and reasons, reopen events, settings and activity history. People are stored as Atlassian **account IDs** only.
+- **Never stored:** patient information. The screens say so.
+- **Logs:** error messages only, never personal data or issue text.
+- **Uninstalling:** Forge deletes the app's storage after Atlassian's retention period. Comments, Confluence pages and sample issues the app created stay on the site. Use **Settings → Reset sample data** first to remove the sample.
+- **Privacy policy:** https://one-atlas-ouxo.atlassian.net/wiki/external/OGQ2YWRiOTBlNDBkNDdkZDliNzYzMDI3NDk3ODUwYWY · Support: lastcleared.support@gmail.com
+
+---
+
+## Develop
+
+You need Node.js 22 or 24 and the Forge CLI. On Windows, run `forge` from PowerShell.
 
 ```
-src/core        calculation, questions, reopening, release check, CSV (no Forge imports)
+npm install
+npm test
+npm run typecheck
+forge lint
+forge deploy -e development
+forge install -e development
+```
+
+```
+src/core        calculation, question check, reopening, release check, CSV (no Forge imports)
 src/storage     key-value store port, records, versions
 src/services    changes, decisions, releases, missed work, alerts, reports, setup, privacy
 src/platform    Jira, Confluence, Teamwork Graph
@@ -49,60 +353,13 @@ skills/         cumulative-change-review/SKILL.md
 test/           unit and service tests
 ```
 
-## Permissions (scopes) and why each is needed
+Design decisions are logged in [docs/DECISIONS.md](docs/DECISIONS.md).
 
-| Scope | Why |
-|---|---|
-| `storage:app` | Store baselines, changes, decisions and history in Forge storage. |
-| `report:personal-data` | Report stored Atlassian account IDs to Atlassian each week and erase closed accounts, as Atlassian requires. |
-| `read:jira-work` | Read issues, releases, links and statuses for the panel, release view, triggers and daily check. |
-| `write:jira-work` | Post one comment per new problem, link records to issues, and create and delete the fictional sample issues. |
-| `read:jira-user` | Show reviewer and limit-owner names. |
-| `read:page:confluence`, `write:page:confluence`, `read:space:confluence` | Write baseline pages and decision records, and detect edited or deleted records. Confluence is optional. |
-| `read:graph:issue:jira`, `read:graph:pull-request:external`, `read:graph:deployment:external`, `read:graph:repository:external` | Teamwork Graph queries for missed work. They run as the current user. |
+---
 
-Who can do what is checked on the backend for every request, not only by hiding buttons:
+## What comes next
 
-| Action | Who |
-|---|---|
-| View | People who can see the related Jira project and issue |
-| Draft a change | People who can edit the issue |
-| Baselines, limits, decisions, reopened reviews | Named reviewers (Jira admins until reviewers are named) |
-| Settings, sample data | Jira admins |
-
-## Data and privacy
-
-Privacy policy: https://one-atlas-ouxo.atlassian.net/wiki/external/OGQ2YWRiOTBlNDBkNDdkZDliNzYzMDI3NDk3ODUwYWY (support: lastcleared.support@gmail.com)
-
-- **Stored:** device baselines and characteristics, changes, question-check answers, decisions and reasons, reopen events, settings, and an activity history. People are stored as Atlassian **account IDs** only, never names or emails.
-- **Never stored:** patient information. The screens say so. Do not enter it.
-- **Personal data reporting:** once a week the daily check reports every stored account ID through Atlassian's Privacy API. For a closed account, every stored copy of its ID is replaced with `account-closed`.
-- **Logs:** only error messages, never personal data or issue text.
-- **Uninstalling:** Forge soft-deletes the app's storage and Atlassian keeps it for its standard retention period (28 days at the time of writing) before destroying it. Jira comments, Confluence pages and sample issues the app created stay on the site. Use **Settings > Reset sample data** before uninstalling to remove the sample issues.
-
-## Install and try it
-
-See [docs/JUDGE_GUIDE.md](docs/JUDGE_GUIDE.md) for a five-minute walkthrough with the fictional sample data, and the optional setup for the workflow rule and MCP.
-
-## Develop
-
-Requires Node.js 22 or 24 and the Forge CLI. On Windows, run `forge` from PowerShell.
-
-```
-npm install
-npm test
-npm run typecheck
-forge lint
-forge deploy -e development
-forge install -e development
-```
-
-## What it does not do
-
-- It does not decide whether a change needs a new 510(k). It shows the numbers and the question check as "points toward", and a qualified person decides.
-- Limits are the company's own, with an owner and a written reason. The FDA does not set them.
-- It covers software changes to 510(k)-cleared devices in the US. Labeling and other non-software changes follow different FDA guidance, and device-specific guidance may take priority.
-- It is not validated software and does not provide 21 CFR Part 11 electronic signatures.
+Pilot customers and review by regulatory professionals. Validation documents to help customers qualify the tool for their own use. Electronic signatures designed against 21 CFR Part 11. Predetermined change control plans. Other regions, such as the EU. None of these is claimed as done today.
 
 ## License
 

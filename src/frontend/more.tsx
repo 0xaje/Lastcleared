@@ -303,7 +303,7 @@ export function ReleasesTab({ sampleLoaded }: { sampleLoaded?: boolean }) {
               <Text>{`All ${result.issues.length} issue(s) are documented to file or marked "Not a device change", no reopened decision is waiting, and no combined total is over a company limit.`}</Text>
             </SectionMessage>
           ) : (
-            <SectionMessage appearance="warning" title={`⚠ Blocked: ${result.blockers.length} problem(s) stop ${result.version}`}>
+            <SectionMessage appearance="warning" title={`Blocked: ${result.blockers.length} problem(s) stop ${result.version}`}>
               {result.blockers.map((b: any, i: number) => (
                 <Text key={i}>{`• ${b.message}`}</Text>
               ))}
