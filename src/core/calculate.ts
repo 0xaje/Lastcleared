@@ -1,4 +1,4 @@
-// The calculation (CLAUDE.md section 8). Pure code, no Forge imports.
+// The calculation (spec section 8). Pure code, no Forge imports.
 // Every screen, trigger, validator, Rovo action and MCP tool calls assessChange.
 // It never decides a change is compliant: it does arithmetic and says whether a person must look.
 

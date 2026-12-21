@@ -1,4 +1,4 @@
-// The required cases from CLAUDE.md section 8 (cleared 10, max increase 5, max decrease 5).
+// The required cases from spec section 8 (cleared 10, max increase 5, max decrease 5).
 import { describe, expect, it } from 'vitest';
 import { assess, baseline, change, char, documented } from './helpers';
 import { add, format, parseDecimal } from '../src/core/decimal';

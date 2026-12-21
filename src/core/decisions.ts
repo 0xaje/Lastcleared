@@ -1,4 +1,4 @@
-// Checks a reviewer's decision before it is saved (CLAUDE.md sections 6, 7F). No Forge imports.
+// Checks a reviewer's decision before it is saved (spec sections 6, 7F). No Forge imports.
 // Decisions are added, never overwritten. Only named reviewers decide, on our screens.
 
 import type { Assessment, ChangeState } from './calculate';

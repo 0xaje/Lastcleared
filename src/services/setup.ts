@@ -1,4 +1,4 @@
-// Setup check (CLAUDE.md A2): what is ready, what is not, and how to fix each problem.
+// Setup check (the spec A2): what is ready, what is not, and how to fix each problem.
 // Each item is checked for real; anything we cannot detect says so instead of claiming success.
 import type { PrivacyRun } from './privacy';
 import type { GraphPort } from '../platform/ports';

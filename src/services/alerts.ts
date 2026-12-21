@@ -1,4 +1,4 @@
-// Alerts (CLAUDE.md 7I): Jira triggers update the record when an issue changes, and a daily check
+// Alerts (the spec 7I): Jira triggers update the record when an issue changes, and a daily check
 // looks for out-of-date items, waiting decisions and unassessed shipped work. Each new problem gets one
 // Jira comment; the comment key is stored so the same problem is never commented twice.
 // Runs as the app, without a user, so it never calls Teamwork Graph (which needs a user).

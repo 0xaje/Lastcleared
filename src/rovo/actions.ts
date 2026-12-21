@@ -1,4 +1,4 @@
-// Shared Rovo actions (CLAUDE.md section 12). The agent, the skill and the MCP server all use these.
+// Shared Rovo actions (spec section 12). The agent, the skill and the MCP server all use these.
 // Rules: identity comes from Forge context, never from inputs; every input is validated; permissions are
 // checked as the user; numbers come only from src/core through the service. There is deliberately no
 // action to approve, document, reaffirm, replace, change a limit or edit a baseline.

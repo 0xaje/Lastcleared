@@ -1,4 +1,4 @@
-// Reports and exports (CLAUDE.md 7J): CSV of the ledger and decisions (formula-safe), a printable
+// Reports and exports (the spec 7J): CSV of the ledger and decisions (formula-safe), a printable
 // evidence summary for one device, and a draft "changes since last clearance" list. All numbers come
 // from the same ledger code as the screens. The draft is labelled for expert review.
 import { toCsv } from '../core/csv';

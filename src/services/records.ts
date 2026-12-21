@@ -1,4 +1,4 @@
-// Confluence records: the readable baseline page and one page per decision (CLAUDE.md B8, F4, F5).
+// Confluence records: the readable baseline page and one page per decision (the spec B8, F4, F5).
 // Pages are written as the app, so a reviewer does not need Confluence edit rights. The app keeps the
 // page version it wrote; a higher version means someone edited the record, a missing page means it was
 // deleted or the app lost access. Both show a warning. Nothing here changes a decision.

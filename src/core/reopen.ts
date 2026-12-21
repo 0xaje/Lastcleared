@@ -1,4 +1,4 @@
-// Reopened decisions (CLAUDE.md section 10). No Forge imports.
+// Reopened decisions (spec section 10). No Forge imports.
 // Reopening never deletes or edits an old decision; it only adds events.
 
 import type { Assessment } from './calculate';

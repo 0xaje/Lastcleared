@@ -1,5 +1,5 @@
 import { K } from '../storage/repo';
-// Release view and workflow rule (CLAUDE.md 7G). Both use the same check from src/core/release.ts:
+// Release view and workflow rule (the spec 7G). Both use the same check from src/core/release.ts:
 // every change separately and all of them together. The release view works without the workflow rule.
 import { checkRelease, type ReleaseResult } from '../core/release';
 import { findCharacteristic } from '../core/ledger';

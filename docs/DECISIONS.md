@@ -5,7 +5,7 @@ Short record of important technical and product choices. Newest last.
 | Date | Decision | Why |
 |---|---|---|
 | 2026-12-20 | All arithmetic lives in `src/core` with no Forge imports, using exact decimals (scaled BigInt). | One source of truth for screens, triggers, validator, Rovo and MCP; 0.1 + 0.2 = 0.3. |
-| 2026-12-20 | State is always worked out from records (baselines, changes, decisions, reopen events). No saved status. | Avoids a second source of truth (CLAUDE.md section 14). |
+| 2026-12-20 | State is always worked out from records (baselines, changes, decisions, reopen events). No saved status. | Avoids a second source of truth (spec section 14). |
 | 2026-12-20 | Concurrent saves are detected with ledger-version marker keys created with `FAIL_IF_EXISTS`. | Forge KVS has no compare-and-set on values; a create-if-absent key gives the same guarantee. |
 | 2026-12-20 | Until an admin names reviewers, Jira admins act as reviewers, and the screens say so. | A fresh install must be usable by the installing admin without extra setup. |
 | 2026-12-20 | Sample data creates real Jira issues labelled `lastcleared-sample` and runs through the real calculation. Reset deletes only records marked as sample and the issues it created. | Judges need a working story in minutes; no simulated results (rule 5). |
@@ -19,7 +19,7 @@ Short record of important technical and product choices. Newest last.
 | 2026-12-20 | A documented change whose decision is reopened is not releasable until a reviewer reaffirms or replaces it. | Section 6: "Documented to file" is releasable only when nothing reopened is waiting. |
 | 2026-12-20 | CSV export is shown in a read-only text box to copy. The printable summary is published to Confluence, which can print or export to PDF. | UI Kit cannot start a file download. Both routes are real and need no outside server. |
 | 2026-12-20 | Rovo actions are thin wrappers over the same service. There is no action that decides, reaffirms, replaces, or edits limits or baselines. | Section 12; tested by checking the action class has no such method and that drafts change no totals. |
-| 2026-12-20 | Runtime set to `nodejs24.x`. | CLAUDE.md section 11 says 22.x or 24.x; the Forge docs mark 24.x as recommended. |
+| 2026-12-20 | Runtime set to `nodejs24.x`. | spec section 11 says 22.x or 24.x; the Forge docs mark 24.x as recommended. |
 | 2026-12-21 | Storage keys are made safe with `keyPart`, and the in-memory store used by tests enforces the Forge key pattern. | The daily check failed on the site because a comment key contained `+`. Tests now catch this class of bug. |
 | 2026-12-21 | Admins can run the daily check on demand from the setup check. | Judges and testers cannot wait a day to see comments and shipped detection. It runs the same code as the scheduled trigger. |
 | 2026-12-21 | A past change must be dated after every change already counted on that characteristic (save and CSV preview). | Found on the site: an earlier-dated past change silently changed the step of an already decided change. Earlier decisions must keep the numbers they were based on. |

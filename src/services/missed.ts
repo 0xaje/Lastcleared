@@ -1,4 +1,4 @@
-// Missed work (CLAUDE.md 7H, section 13). Looks at work connected to every assessed device change and
+// Missed work (the spec 7H, section 13). Looks at work connected to every assessed device change and
 // lists connected work that nobody assessed. Teamwork Graph runs as the current user; Jira issue links
 // are a labelled backup. "No data" is never shown as "nothing missed".
 import type { GraphPort, GraphResult } from '../platform/ports';

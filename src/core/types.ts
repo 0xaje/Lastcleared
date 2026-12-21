@@ -1,4 +1,4 @@
-// Shared record types (CLAUDE.md section 14). No Forge imports.
+// Shared record types (spec section 14). No Forge imports.
 // Current state is always worked out from these records; no saved status is a second source of truth.
 
 export type Kind = 'number' | 'text' | 'boolean';

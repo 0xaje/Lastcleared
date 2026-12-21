@@ -1,4 +1,4 @@
-// FDA question check (CLAUDE.md section 9).
+// FDA question check (spec section 9).
 // Based on FDA's 2017 guidance "Deciding When to Submit a 510(k) for a Software Change to an
 // Existing Device" (https://www.fda.gov/media/99785/download), in our own plain wording.
 // Results are only ever "points toward", never a final answer. No Forge imports.

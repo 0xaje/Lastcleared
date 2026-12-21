@@ -1,4 +1,4 @@
-// Fictional sample data (CLAUDE.md section 18). It is created through the real services and the
+// Fictional sample data (spec section 18). It is created through the real services and the
 // real calculation, and every record is marked isSample so Reset removes only sample data.
 import { ALL_QUESTIONS, QUESTION_SET_VERSION } from '../core/questions';
 import type { Baseline, Change, Decision, QuestionAnswer, ReopenEvent } from '../core/types';

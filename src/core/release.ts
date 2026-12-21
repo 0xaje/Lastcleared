@@ -1,4 +1,4 @@
-// Release check (CLAUDE.md section 7G): every change separately, and all of them together.
+// Release check (spec section 7G): every change separately, and all of them together.
 // No Forge imports.
 
 import { cmp, neg, parseDecimal, sign } from './decimal';
