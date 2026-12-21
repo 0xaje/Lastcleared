@@ -135,6 +135,7 @@ export class RovoActions {
     const newValue = str(payload?.newValue, 60);
     if (!newValue) throw new UserError('Give the possible new value, such as 16.');
     const { baseline, characteristic } = await this.findCharacteristic(str(payload?.deviceName), str(payload?.characteristicName));
+    requirePlainNumber(characteristic.kind, newValue);
     const r = await this.svc.whatIf({ baselineId: baseline.id, characteristicId: characteristic.id, newValue });
     const visible = await this.svc.jira.visibleIssues(r.wouldReopen.map((w) => w.issueKey ?? '').filter(Boolean));
     return {
@@ -225,6 +226,7 @@ export class RovoActions {
     if (!(await this.svc.jira.canEditIssue(issueKey))) throw new UserError('You need permission to edit this issue to draft a change.', 'forbidden');
     const { s, baseline, characteristic } = await this.findCharacteristic(str(payload?.deviceName), str(payload?.characteristicName));
     if (!findCharacteristic(baseline, characteristic.id)) throw new UserError('Unknown characteristic.');
+    requirePlainNumber(characteristic.kind, newValue);
     const ledger = buildLedger(baseline, characteristic, s.changes, s.decisions);
     const result = await this.svc.saveChange({
       issueKey,
@@ -246,5 +248,12 @@ export class RovoActions {
       note: 'A draft only. It does not count in any total and is not assessed until the engineer completes the question check and submits it in the LastCleared panel on the issue.',
       changeId: (result as any)?.change?.id ?? (result as any)?.id ?? null,
     };
+  }
+}
+
+/** Number characteristics take a plain number, so a model's typo is refused with a clear message. */
+function requirePlainNumber(kind: string, value: string) {
+  if (kind === 'number' && !/^[+-]?\d+(\.\d+)?$/.test(value.trim())) {
+    throw new UserError('Give the value as a plain number in the characteristic\'s unit, such as 16.');
   }
 }

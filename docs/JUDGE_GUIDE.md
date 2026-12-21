@@ -86,7 +86,9 @@ LastCleared exposes the same read-only actions through MCP, so a coding agent ca
    claude mcp add --transport http lastcleared https://mcp.atlassian.com/forge/bd183020-2d8b-4a70-9a07-065b113c932c
    ```
 3. Start Claude Code, run `/mcp`, choose **lastcleared** and sign in to your Atlassian account in the browser.
-4. Ask: *"Use LastCleared to check what changing heart-rate averaging time on Demo Heart Monitor to 16 seconds would do."* It calls `check-possible-change`, which saves nothing.
+4. Ask: *"Use LastCleared to check what changing heart-rate averaging time on Demo Heart Monitor to 16 seconds would do."* It calls `check-possible-change`, which saves nothing. The answer shows this change, the total since clearance, whether the change would be held, and which earlier decisions would reopen.
+
+Tested on 21 December 2026 from an outside MCP client on the development install: all nine tools were listed, `check-possible-change` for 16 seconds returned +6 s, Held, and MOBL-72, MOBL-73 and MOBL-78 as the decisions that would reopen, matching the screens. A value that is not a number, and an issue the user cannot see, are refused with a clear message.
 
 ## What LastCleared does not do
 

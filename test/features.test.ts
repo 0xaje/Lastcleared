@@ -326,6 +326,7 @@ describe('Rovo and MCP actions', () => {
     expect(r.issueKey).toBe(KEY.C);
     await expect(a.getChangeStatus({ issueKey: 'nope' })).rejects.toThrow(/issue key/);
     await expect(a.checkPossibleChange({ characteristicName: 'averaging' })).rejects.toThrow(/new value/);
+    await expect(a.checkPossibleChange({ characteristicName: 'averaging', newValue: '=DROP TABLE' })).rejects.toThrow(/plain number/);
   });
 
   it('respect Jira permissions', async () => {
