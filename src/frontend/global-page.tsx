@@ -655,6 +655,7 @@ function SettingsTab({ home, reload }: { home: any; reload: () => void }) {
   const [activity, setActivity] = useState<any[]>([]);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [sampleNote, setSampleNote] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function load() {
@@ -760,12 +761,15 @@ function SettingsTab({ home, reload }: { home: any; reload: () => void }) {
                   isDisabled={busy}
                   onClick={async () => {
                     setBusy(true);
+                    setSampleNote(null);
                     const r = await call<any>('resetSample');
                     setBusy(false);
-                    if (!r.ok) return setError(r.error);
-                    setMessage(
-                      `Removed ${r.data.removedRecords} sample records.${r.data.issuesNotDeleted.length ? ` Could not delete: ${r.data.issuesNotDeleted.join(', ')}.` : ''}`,
-                    );
+                    if (!r.ok) return setSampleNote({ ok: false, text: r.error });
+                    setSampleNote({
+                      ok: r.data.issuesNotDeleted.length === 0,
+                      text: `Removed ${r.data.removedRecords} sample records and the sample Jira issues.${r.data.issuesNotDeleted.length ? ` Could not delete: ${r.data.issuesNotDeleted.join(', ')}. Delete them in Jira if you no longer need them.` : ''}`,
+                    });
+                    load();
                     reload();
                   }}
                 >
@@ -774,10 +778,21 @@ function SettingsTab({ home, reload }: { home: any; reload: () => void }) {
               </Inline>
             </Stack>
           ) : data.isAdmin || data.isReviewer ? (
-            <SampleLoader onLoaded={reload} />
+            <SampleLoader
+              onLoaded={() => {
+                setSampleNote({ ok: true, text: 'Sample data loaded. Open Home to see the held change and the decisions that need another look.' });
+                load();
+                reload();
+              }}
+            />
           ) : (
             <Text>Ask a Jira admin to load sample data.</Text>
           )}
+          {sampleNote ? (
+            <SectionMessage appearance={sampleNote.ok ? 'success' : 'warning'}>
+              <Text>{sampleNote.text}</Text>
+            </SectionMessage>
+          ) : null}
         </Stack>
       </Box>
       <Box xcss={cardStyle}>

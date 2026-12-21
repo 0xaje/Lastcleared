@@ -7,6 +7,15 @@ modules:
       render: native
       title: LastCleared
       icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:issueContext:
+    - key: lastcleared-issue-context
+      resource: issue-context
+      resolver:
+        function: resolver
+      render: native
+      title: LastCleared
+      label: LastCleared
+      description: State of the device changes on this issue and the total since the last FDA clearance.
   jira:globalPage:
     - key: lastcleared-global-page
       resource: global-page
@@ -243,6 +252,8 @@ modules:
 resources:
   - key: issue-panel
     path: src/frontend/issue-panel.tsx
+  - key: issue-context
+    path: src/frontend/issue-context.tsx
   - key: global-page
     path: src/frontend/global-page.tsx
   - key: agent-resource

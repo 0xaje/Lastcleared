@@ -145,7 +145,7 @@ export function Assessment({ view }: { view: any }) {
       {a.kind === 'number' ? (
         <Inline space="space.200" shouldWrap>
           <BigNumber label="This change" value={a.thisChange} unit={view.unit} />
-          <BigNumber label="Total since clearance" value={a.total} unit={view.unit} note={`Includes ${(a.changesIncluded || []).length} change(s)`} />
+          <BigNumber label="Total since clearance" value={a.total} unit={view.unit} note={`Earlier counted changes: ${(a.changesIncluded || []).filter((id: string) => id !== view.change?.id).length}, plus this one`} />
         </Inline>
       ) : null}
       <LimitLine a={a} unit={view.unit} limits={view.limits} />
