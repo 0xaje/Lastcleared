@@ -4,6 +4,7 @@ import { Repo, K } from '../src/storage/repo';
 import { LastClearedService, UserError } from '../src/services/service';
 import { loadSample, resetSample } from '../src/sample/sample';
 import { previewPastChanges } from '../src/core/csv';
+import { ERASED_ACCOUNT, runPrivacyReport, storedAccounts } from '../src/services/privacy';
 import { FakeJira } from './fakes';
 import { cleanAnswers } from './helpers';
 
@@ -231,5 +232,41 @@ describe('what-if', () => {
     expect(r.totalSinceClearance).toBe('+6');
     expect(r.state).toBe('held');
     expect(kv.data.size).toBe(before);
+  });
+});
+
+describe('personal data reporting', () => {
+  it('reports every stored account ID, erases closed accounts everywhere, and waits a week before reporting again', async () => {
+    const jira = new FakeJira('admin');
+    await loadSample(svc('admin', jira), 'DEV');
+    const repo = new Repo(kv);
+    const seen: string[][] = [];
+    const reporter = async (accounts: Array<{ accountId: string; updatedAt: string }>) => {
+      seen.push(accounts.map((a) => a.accountId).sort());
+      return [{ accountId: 'admin', status: 'closed' as const }];
+    };
+    const now = new Date(Date.UTC(2026, 11, 21));
+    const run = await runPrivacyReport(repo, reporter, now);
+    expect(run.error).toBeUndefined();
+    expect(seen[0]).toContain('admin');
+    expect(run.closedErased).toBe(1);
+    // Every copy of the closed account is gone, and the numbers did not change.
+    const after = await storedAccounts(repo);
+    expect(after.has('admin')).toBe(false);
+    const snap = await repo.snapshot();
+    expect(snap.decisions.every((d) => d.reviewerAccountId === ERASED_ACCOUNT)).toBe(true);
+    const all = JSON.stringify([...(await kv.list('')).map((e) => e.value)]);
+    expect(all).not.toContain('"admin"');
+    // Not due again for 7 days.
+    expect((await runPrivacyReport(repo, reporter, new Date(now.getTime() + 86_400_000))).skipped).toBe('not_due');
+    expect(seen).toHaveLength(1);
+  });
+
+  it('records a reporter failure instead of breaking the daily check', async () => {
+    const repo = new Repo(kv);
+    await setupBaseline();
+    const run = await runPrivacyReport(repo, async () => { throw new Error('network down'); }, new Date());
+    expect(run.error).toBe('network down');
+    expect((await kv.get<any>(K.privacyRun)).error).toBe('network down');
   });
 });

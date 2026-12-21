@@ -10,6 +10,8 @@ import { validateIssueForRelease } from './services/release';
 import { AlertService } from './services/alerts';
 import { MARKERS } from './services/setup';
 import { RovoActions } from './rovo/actions';
+import { privacy } from '@forge/api';
+import { runPrivacyReport } from './services/privacy';
 
 function repo() {
   return new Repo(new ForgeKv());
@@ -53,8 +55,12 @@ export async function issueEvents(event: any) {
 
 export async function dailyCheck() {
   try {
-    const run = await new AlertService(repo(), forgeJira, forgeConfluence).daily();
+    const r = repo();
+    const run = await new AlertService(r, forgeJira, forgeConfluence).daily();
     console.log(`daily check: ${run.problemsFound} problems, ${run.commentsPosted} comments, ${run.shippedFound} shipped${run.error ? ', error' : ''}`);
+    // Atlassian personal data reporting, at most once every 7 days.
+    const p = await runPrivacyReport(r, (accounts) => privacy.reportPersonalData(accounts), new Date());
+    if (!p.skipped) console.log(`personal data report: ${p.accountsReported} accounts, ${p.closedErased} erased${p.error ? ', error' : ''}`);
   } catch (error) {
     console.error('daily check failed:', error instanceof Error ? error.message : 'unknown error');
   }

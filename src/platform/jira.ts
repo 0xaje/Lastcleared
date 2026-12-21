@@ -1,5 +1,6 @@
 // Jira REST calls. asUser for anything shown to a person (so Jira's own permissions apply),
 // asApp only for app-owned writes (sample data, comments) and background checks.
+import { ERASED_ACCOUNT } from '../services/privacy';
 import api, { route } from '@forge/api';
 import type { IssueInfo, JiraPort, ProjectInfo } from './ports';
 
@@ -192,8 +193,10 @@ export const forgeJira: JiraPort = {
   },
 
   async displayNames(accountIds) {
-    const ids = [...new Set(accountIds.filter((id) => typeof id === 'string' && id.length > 0))].slice(0, 100);
-    if (ids.length === 0) return {};
+    // An account Atlassian reported as closed is stored as ERASED_ACCOUNT and is never looked up.
+    const erased = accountIds.includes(ERASED_ACCOUNT);
+    const ids = [...new Set(accountIds.filter((id) => typeof id === 'string' && id.length > 0 && id !== ERASED_ACCOUNT))].slice(0, 100);
+    if (ids.length === 0) return erased ? { [ERASED_ACCOUNT]: 'Closed account' } : {};
     const params = new URLSearchParams();
     params.append('maxResults', '100');
     for (const id of ids) params.append('accountId', id);
@@ -202,6 +205,7 @@ export const forgeJira: JiraPort = {
     const data: any = await res.json();
     const out: Record<string, string> = {};
     for (const u of data.values ?? []) out[u.accountId] = u.displayName;
+    if (erased) out[ERASED_ACCOUNT] = 'Closed account';
     return out;
   },
 };

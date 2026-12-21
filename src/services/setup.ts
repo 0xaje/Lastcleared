@@ -1,5 +1,6 @@
 // Setup check (CLAUDE.md A2): what is ready, what is not, and how to fix each problem.
 // Each item is checked for real; anything we cannot detect says so instead of claiming success.
+import type { PrivacyRun } from './privacy';
 import type { GraphPort } from '../platform/ports';
 import { K, type DailyRun } from '../storage/repo';
 import { RecordsService } from './records';
@@ -44,7 +45,7 @@ export class SetupService {
     items.push(
       settings.reviewerAccountIds.length
         ? { id: 'reviewers', label: 'Named reviewers', state: 'ready', detail: `${settings.reviewerAccountIds.length} named reviewer(s).` }
-        : { id: 'reviewers', label: 'Named reviewers', state: 'needs_action', detail: 'No reviewers are named, so Jira admins act as reviewers for now.', fix: 'Name the regulatory reviewers under Settings.' },
+        : { id: 'reviewers', label: 'Named reviewers', state: 'optional', detail: 'No reviewers are named, so Jira admins act as reviewers. That is fine for a trial.', fix: 'Before real use, name your regulatory reviewers under Settings so only they can record decisions.' },
     );
     const baselines = currentBaselines(s.baselines);
     items.push(
@@ -86,6 +87,19 @@ export class SetupService {
         daily ? `Daily check last ran ${daily.at.slice(0, 16).replace('T', ' ')} UTC: ${daily.problemsFound} problem(s), ${daily.commentsPosted} new comment(s)${daily.error ? `, error: ${daily.error}` : ''}.` : 'The daily check has not run yet (it runs once a day).',
       ].join(' '),
       fix: daily?.error ? 'Check the app logs. The next daily run will try again.' : undefined,
+    });
+
+    const privacyRun = await this.svc.repo.kv.get<PrivacyRun>(K.privacyRun);
+    items.push({
+      id: 'privacy',
+      label: 'Personal data reporting',
+      state: privacyRun ? (privacyRun.error ? 'needs_action' : 'ready') : 'could_not_check',
+      detail: privacyRun
+        ? privacyRun.error
+          ? `The last weekly report to Atlassian failed: ${privacyRun.error}`
+          : `Stored account IDs reported to Atlassian ${privacyRun.at.slice(0, 16).replace('T', ' ')} UTC: ${privacyRun.accountsReported} account(s), ${privacyRun.closedErased} closed account(s) erased. LastCleared stores account IDs only, never names or emails.`
+        : 'Not reported yet. The daily check reports stored account IDs to Atlassian once a week.',
+      fix: privacyRun?.error ? 'The next daily check tries again.' : undefined,
     });
 
     // Teamwork Graph: one real query as the current user, on an assessed issue.

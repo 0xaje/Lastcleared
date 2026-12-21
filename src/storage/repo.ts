@@ -92,6 +92,7 @@ export const K = {
   decisionRecord: (decisionId: string) => `cf:${decisionId}`,
   baselinePage: (deviceId: string) => `cp:${deviceId}`,
   dailyRun: 'daily-run',
+  privacyRun: 'privacy-run',
   settings: 'settings',
   sample: 'sample-manifest',
 };

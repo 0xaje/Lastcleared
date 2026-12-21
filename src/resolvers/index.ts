@@ -13,6 +13,8 @@ import { MissedWorkService } from '../services/missed';
 import { ReportsService } from '../services/reports';
 import { SetupService } from '../services/setup';
 import { AlertService } from '../services/alerts';
+import { privacy } from '@forge/api';
+import { runPrivacyReport } from '../services/privacy';
 import { previewPastChanges } from '../core/csv';
 import { loadSample, resetSample } from '../sample/sample';
 
@@ -118,6 +120,7 @@ define('resetSample', (s) => resetSample(s));
 define('runDailyCheck', async (s) => {
   await s.requireAdmin();
   const run = await new AlertService(s.repo, forgeJira, forgeConfluence).daily();
+  await runPrivacyReport(s.repo, (accounts) => privacy.reportPersonalData(accounts), new Date());
   return { problemsFound: run.problemsFound, commentsPosted: run.commentsPosted, shippedFound: run.shippedFound, error: run.error ?? null };
 });
 define('setupCheck', (s, _p, ctx) => new SetupService(s, records(s), forgeGraph, ctx.cloudId).check());
