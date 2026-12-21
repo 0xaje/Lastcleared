@@ -58,7 +58,10 @@ export class FakeConfluence implements ConfluencePort {
     if (key !== 'REG') return { status: 'space_not_found' as const };
     return { status: 'ok' as const, space: { id: '9', key: 'REG', name: 'Regulatory' } };
   }
+  /** Titles still held by pages in the trash, which Confluence will not reuse. */
+  heldTitles = new Set<string>();
   async createPage(_spaceId: string, title: string, body: string) {
+    if (this.heldTitles.has(title) || [...this.pages.values()].some((p) => p.title === title)) throw new Error('Confluence did not create the page (400)');
     const id = String(this.next++);
     const page = { id, version: 1, title, status: 'current', url: `/wiki/spaces/REG/pages/${id}`, body };
     this.pages.set(id, page);

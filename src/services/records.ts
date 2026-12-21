@@ -81,7 +81,17 @@ export class RecordsService {
     const decision = s.decisions.find((d) => d.id === decisionId);
     if (!decision) throw new UserError('That decision was not found.', 'not_found');
     const existing = await this.svc.repo.kv.get<PageRecord>(K.decisionRecord(decisionId));
-    if (existing) return existing;
+    if (existing) {
+      // Reuse the record only while its page is still there. A page in the trash or deleted
+      // gets a new record, so a reviewer is never stuck with a link to nothing.
+      let live: Awaited<ReturnType<ConfluencePort['getPage']>> | undefined;
+      try {
+        live = await this.confluence.getPage(existing.pageId);
+      } catch {
+        throw new UserError('LastCleared could not check the existing record in Confluence. Try again in a moment.', 'conflict');
+      }
+      if (live && live.status !== 'trashed' && live.status !== 'deleted') return existing;
+    }
     const change = s.changes.find((c) => c.id === decision.changeId);
     if (!change) throw new UserError('The change for that decision was not found.', 'not_found');
     if (change.issueKey && !(await this.svc.jira.canBrowseIssue(change.issueKey))) {
@@ -117,7 +127,15 @@ export class RecordsService {
       reviewerName: names[decision.reviewerAccountId] ?? 'Named reviewer',
       questionSummary: `${q} Question set ${change.questionSetVersion}.`,
     };
-    const page = await this.confluence.createPage(space.id, decisionPageTitle(input), decisionPageBody(input));
+    const title = decisionPageTitle(input);
+    const body = decisionPageBody(input);
+    let page;
+    if (existing) {
+      // The old page may still hold its title in the trash, so the new one says it was recreated.
+      page = await this.confluence.createPage(space.id, `${title} (recreated ${this.svc.now().slice(0, 16).replace('T', ' ')})`, body);
+    } else {
+      page = await this.confluence.createPage(space.id, title, body);
+    }
     let issueLinked = false;
     if (change.issueKey && page.url) {
       try {
@@ -146,7 +164,9 @@ export class RecordsService {
     };
     await transactChunked(this.svc.repo.kv, [
       { type: 'set', key: K.decisionRecord(decision.id), value: record },
-      Repo.activityOp(this.svc.activity('confluence.decision_record_created', change.id, undefined, record)),
+      Repo.activityOp(
+        this.svc.activity(existing ? 'confluence.decision_record_recreated' : 'confluence.decision_record_created', change.id, existing, record),
+      ),
     ]);
     return record;
   }

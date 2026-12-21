@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeEach } from 'vitest';
+﻿import { describe, expect, it, beforeEach } from 'vitest';
 import { MemoryKv } from '../src/storage/kv';
 import { K, Repo } from '../src/storage/repo';
 import { LastClearedService } from '../src/services/service';
@@ -99,8 +99,17 @@ describe('Confluence records', () => {
     expect((await records.checkRecords())[0].state).toBe('ok');
     conf.pages.get(rec.pageId)!.version = 2;
     expect((await records.checkRecords())[0].state).toBe('edited');
+    const trashed = conf.pages.get(rec.pageId)!;
     conf.pages.delete(rec.pageId);
+    conf.heldTitles.add(trashed.title);
     expect((await records.checkRecords())[0].state).toBe('missing');
+
+    // A missing record can be created again, even while the old title is held by the trash.
+    const again = await records.createDecisionRecord(decisionA.id);
+    expect(again.pageId).not.toBe(rec.pageId);
+    expect(again.title).toMatch(/recreated/);
+    expect((await records.checkRecords())[0].state).toBe('ok');
+    expect((await s.repo.activity()).some((a) => a.type === 'confluence.decision_record_recreated')).toBe(true);
   });
 
   it('says what to do when Confluence is not connected or no space is set, and keeps the decision', async () => {
