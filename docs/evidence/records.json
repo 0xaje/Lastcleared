@@ -1,0 +1,66 @@
+[
+  {
+    "family": "Dexcom G7",
+    "id": "K243214",
+    "predicate": "K240902",
+    "date": "2025-04-09",
+    "url": "https://www.accessdata.fda.gov/cdrh_docs/reviews/K243214.pdf",
+    "scope": "G7 to G7 15 Day. The intended population changed. Sensor specifications are system-level changes."
+  },
+  {
+    "family": "Dexcom G7",
+    "id": "K253737",
+    "predicate": "K243214",
+    "date": "2026-02-03",
+    "url": "https://www.accessdata.fda.gov/cdrh_docs/reviews/K253737.pdf",
+    "scope": "15 Day branch only. See pp. 7–10 for the two comparators. Wear and grace use p. 5 and the preceding review p. 6."
+  },
+  {
+    "family": "Abbott Libre 2",
+    "id": "K222447",
+    "predicate": "K210943",
+    "date": "2023-03-03",
+    "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf22/K222447.pdf",
+    "scope": "FreeStyle Libre 2 standard sensor only. The Libre 3 and MediRx variants are excluded."
+  },
+  {
+    "family": "Abbott Libre 2",
+    "id": "K223435",
+    "predicate": "K222447",
+    "date": "2023-04-13",
+    "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf22/K223435.pdf",
+    "scope": "FreeStyle Libre 2 standard sensor only. The Libre 3 and MediRx variants are excluded."
+  },
+  {
+    "family": "Insulet Omnipod",
+    "id": "K251779",
+    "predicate": "K241777",
+    "date": "2025-12-03",
+    "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251779.pdf",
+    "scope": "SmartAdjust to Omnipod 5 to Omnipod 6. User-selectable target bounds, populations and history storage."
+  },
+  {
+    "family": "Insulet Omnipod",
+    "id": "K261461",
+    "predicate": "K251779",
+    "date": "2026-06-29",
+    "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261461.pdf",
+    "scope": "SmartAdjust to Omnipod 5 to Omnipod 6. User-selectable target bounds, populations and history storage."
+  },
+  {
+    "family": "Apple ECG",
+    "id": "K201525",
+    "predicate": "DEN180044",
+    "date": "2020-10-08",
+    "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf20/K201525.pdf",
+    "scope": "ECG App to ECG 2.0. Strict inequalities preserved. The separate AF categories are excluded."
+  },
+  {
+    "family": "Samsung ECG",
+    "id": "K230292",
+    "predicate": "K201168",
+    "date": "2023-05-02",
+    "url": "https://www.accessdata.fda.gov/cdrh_docs/pdf23/K230292.pdf",
+    "scope": "Table 2, ECG function only. The secondary predicate is the prior Samsung ECG app. The irregular rhythm notification function is outside this pair."
+  }
+]

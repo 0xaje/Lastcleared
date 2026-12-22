@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-22T13:37:04.271821+00:00",
+  "version": "1d025b5ee4679047ba582da9c5ee998adc7067ea",
+  "fields": 40,
+  "pairs": 8,
+  "families": 5,
+  "changed": 8,
+  "prior": 14,
+  "errors": [],
+  "hashes": {
+    "seal.json": "70dadd83eabfa18773245b07862a258cf2a4cb8b2edb08ed44243c030e7753d5",
+    "actual.json": "46691feb056acc741c01a26a752b10c556d015fa9804891e5a6e2d235a32e66d",
+    "results.csv": "73ec4b8413872d9eb5edeb5a4eb717e20dd98bfc58a76b7d7e635b0d90012705"
+  }
+}

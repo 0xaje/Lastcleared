@@ -1,0 +1,1033 @@
+{
+  "version": "1d025b5ee4679047ba582da9c5ee998adc7067ea",
+  "results": [
+    {
+      "key": "R01",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "40",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "40",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R02",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "400",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "400",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R03",
+      "earlier": [],
+      "preview": {
+        "step": "+16",
+        "total": "+16",
+        "current": "2",
+        "codes": [
+          "NO_LIMIT_SET"
+        ],
+        "state": "held",
+        "included": []
+      },
+      "full": {
+        "step": "+16",
+        "total": "+16",
+        "current": "2",
+        "codes": [
+          "NO_LIMIT_SET",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R04",
+      "earlier": [],
+      "preview": {
+        "step": "+5",
+        "total": "+5",
+        "current": "10",
+        "codes": [
+          "NO_LIMIT_SET"
+        ],
+        "state": "held",
+        "included": []
+      },
+      "full": {
+        "step": "+5",
+        "total": "+5",
+        "current": "10",
+        "codes": [
+          "NO_LIMIT_SET",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R05",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "12",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "12",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R06",
+      "earlier": [],
+      "preview": {
+        "step": "+33",
+        "total": "+33",
+        "current": "27",
+        "codes": [
+          "NO_LIMIT_SET"
+        ],
+        "state": "held",
+        "included": []
+      },
+      "full": {
+        "step": "+33",
+        "total": "+33",
+        "current": "27",
+        "codes": [
+          "NO_LIMIT_SET",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R07",
+      "earlier": [
+        "R01"
+      ],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "40",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "40",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R08",
+      "earlier": [
+        "R02"
+      ],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "400",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "400",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R09",
+      "earlier": [
+        "R03"
+      ],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "18",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "18",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R10",
+      "earlier": [
+        "R04"
+      ],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "15",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "15",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R11",
+      "earlier": [
+        "R05"
+      ],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "12",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "12",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R12",
+      "earlier": [],
+      "preview": {
+        "step": "+6",
+        "total": "+6",
+        "current": "12",
+        "codes": [
+          "NO_LIMIT_SET"
+        ],
+        "state": "held",
+        "included": []
+      },
+      "full": {
+        "step": "+6",
+        "total": "+6",
+        "current": "12",
+        "codes": [
+          "NO_LIMIT_SET",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R13",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "40",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "40",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R14",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "400",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "400",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R15",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "1",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "1",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R16",
+      "earlier": [],
+      "preview": {
+        "step": "+1",
+        "total": "+1",
+        "current": "14",
+        "codes": [
+          "NO_LIMIT_SET"
+        ],
+        "state": "held",
+        "included": []
+      },
+      "full": {
+        "step": "+1",
+        "total": "+1",
+        "current": "14",
+        "codes": [
+          "NO_LIMIT_SET",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R17",
+      "earlier": [
+        "R13"
+      ],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "40",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "40",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R18",
+      "earlier": [
+        "R14"
+      ],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "400",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "400",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R19",
+      "earlier": [
+        "R15"
+      ],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "1",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "1",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R20",
+      "earlier": [
+        "R16"
+      ],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "15",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "15",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R21",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "2",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "2",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R22",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "18",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "18",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R23",
+      "earlier": [],
+      "preview": {
+        "step": "-10",
+        "total": "-10",
+        "current": "110",
+        "codes": [
+          "NO_LIMIT_SET"
+        ],
+        "state": "held",
+        "included": []
+      },
+      "full": {
+        "step": "-10",
+        "total": "-10",
+        "current": "110",
+        "codes": [
+          "NO_LIMIT_SET",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R24",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "150",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "150",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R25",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "90",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "90",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R26",
+      "earlier": [
+        "R21"
+      ],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "2",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "2",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R27",
+      "earlier": [
+        "R22"
+      ],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "18",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "18",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R28",
+      "earlier": [
+        "R23"
+      ],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "100",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "100",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R29",
+      "earlier": [
+        "R24"
+      ],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "150",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "150",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R30",
+      "earlier": [
+        "R25"
+      ],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "90",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "90",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R31",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "22",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "22",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R32",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "50",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "50",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R33",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "50",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "50",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R34",
+      "earlier": [],
+      "preview": {
+        "step": "-1",
+        "total": "-1",
+        "current": "100",
+        "codes": [
+          "NO_LIMIT_SET"
+        ],
+        "state": "held",
+        "included": []
+      },
+      "full": {
+        "step": "-1",
+        "total": "-1",
+        "current": "100",
+        "codes": [
+          "NO_LIMIT_SET",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R35",
+      "earlier": [],
+      "preview": {
+        "step": "+30",
+        "total": "+30",
+        "current": "120",
+        "codes": [
+          "NO_LIMIT_SET"
+        ],
+        "state": "held",
+        "included": []
+      },
+      "full": {
+        "step": "+30",
+        "total": "+30",
+        "current": "120",
+        "codes": [
+          "NO_LIMIT_SET",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R36",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "30",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "30",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R37",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "50",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "50",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R38",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "120",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "120",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R39",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "50",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "50",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    },
+    {
+      "key": "R40",
+      "earlier": [],
+      "preview": {
+        "step": "0",
+        "total": "0",
+        "current": "100",
+        "codes": [
+          "NO_VALUE_CHANGE"
+        ],
+        "state": "ready_for_decision",
+        "included": []
+      },
+      "full": {
+        "step": "0",
+        "total": "0",
+        "current": "100",
+        "codes": [
+          "NO_VALUE_CHANGE",
+          "QUESTIONS_INCOMPLETE"
+        ],
+        "state": "cannot_assess",
+        "included": []
+      }
+    }
+  ]
+}

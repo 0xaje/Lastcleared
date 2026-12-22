@@ -1,0 +1,2 @@
+# Preserve the exact evidence bytes across Windows and Unix checkouts.
+* -text whitespace=cr-at-eol

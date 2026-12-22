@@ -1,0 +1,15 @@
+family,field,unit,first,middle,last,initial,prior,latest,step,span,first_source,second_source
+Dexcom G7,Measurement minimum,mg/dL,K240902,K243214,K253737,40,40,40,0,0,https://www.accessdata.fda.gov/cdrh_docs/reviews/K243214.pdf#page=6,https://www.accessdata.fda.gov/cdrh_docs/reviews/K253737.pdf#page=9
+Dexcom G7,Measurement maximum,mg/dL,K240902,K243214,K253737,400,400,400,0,0,https://www.accessdata.fda.gov/cdrh_docs/reviews/K243214.pdf#page=6,https://www.accessdata.fda.gov/cdrh_docs/reviews/K253737.pdf#page=9
+Dexcom G7,Minimum indicated age,years,K240902,K243214,K253737,2,18,18,0,16,https://www.accessdata.fda.gov/cdrh_docs/reviews/K243214.pdf#page=6,https://www.accessdata.fda.gov/cdrh_docs/reviews/K253737.pdf#page=9
+Dexcom G7,Sensor wear maximum,days,K240902,K243214,K253737,10,15,15,0,5,https://www.accessdata.fda.gov/cdrh_docs/reviews/K243214.pdf#page=6,https://www.accessdata.fda.gov/cdrh_docs/reviews/K253737.pdf#page=5
+Dexcom G7,Grace period,hours,K240902,K243214,K253737,12,12,12,0,0,https://www.accessdata.fda.gov/cdrh_docs/reviews/K243214.pdf#page=6,https://www.accessdata.fda.gov/cdrh_docs/reviews/K253737.pdf#page=5
+Abbott Libre 2,Measurement minimum,mg/dL,K210943,K222447,K223435,40,40,40,0,0,https://www.accessdata.fda.gov/cdrh_docs/pdf22/K222447.pdf#page=9,https://www.accessdata.fda.gov/cdrh_docs/pdf22/K223435.pdf#page=13
+Abbott Libre 2,Measurement maximum,mg/dL,K210943,K222447,K223435,400,400,400,0,0,https://www.accessdata.fda.gov/cdrh_docs/pdf22/K222447.pdf#page=9,https://www.accessdata.fda.gov/cdrh_docs/pdf22/K223435.pdf#page=13
+Abbott Libre 2,Sensor warmup,hours,K210943,K222447,K223435,1,1,1,0,0,https://www.accessdata.fda.gov/cdrh_docs/pdf22/K222447.pdf#page=10,https://www.accessdata.fda.gov/cdrh_docs/pdf22/K223435.pdf#page=15
+Abbott Libre 2,Sensor wear maximum,days,K210943,K222447,K223435,14,15,15,0,1,https://www.accessdata.fda.gov/cdrh_docs/pdf22/K222447.pdf#page=11,https://www.accessdata.fda.gov/cdrh_docs/pdf22/K223435.pdf#page=15
+Insulet Omnipod,Type 1 minimum age,years,K241777,K251779,K261461,2,2,2,0,0,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251779.pdf#page=7,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261461.pdf#page=8
+Insulet Omnipod,Type 2 minimum age,years,K241777,K251779,K261461,18,18,18,0,0,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251779.pdf#page=7,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261461.pdf#page=8
+Insulet Omnipod,Selectable target minimum,mg/dL,K241777,K251779,K261461,110,100,100,0,-10,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251779.pdf#page=8,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261461.pdf#page=10
+Insulet Omnipod,Selectable target maximum,mg/dL,K241777,K251779,K261461,150,150,150,0,0,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251779.pdf#page=8,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261461.pdf#page=10
+Insulet Omnipod,History storage maximum,days,K241777,K251779,K261461,90,90,90,0,0,https://www.accessdata.fda.gov/cdrh_docs/pdf25/K251779.pdf#page=9,https://www.accessdata.fda.gov/cdrh_docs/pdf26/K261461.pdf#page=10

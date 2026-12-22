@@ -43,6 +43,8 @@ See the [worked medical device example](IMPACT.md) for the FDA guidance, fiction
 
 In a [historical replay of six FDA decisions](fda/), LastCleared used the preceding clearance for each comparison after the initial De Novo baseline. All 19 numeric differences matched the source arithmetic. Four yes/no changes went to human review. The records did not expose internal company limits or approval histories.
 
+In a separate [replay across five more device families](evidence/), all 40 field comparisons matched the expected arithmetic. Eight values changed and 32 stayed the same. In 14 comparisons, the engine correctly excluded entries from older baseline versions. [View the report and FDA sources](evidence/LastCleared-evidence.pdf).
+
 ## How it uses Forge (technology requirement)
 
 LastCleared is built entirely on Atlassian Forge and is eligible for Runs on Atlassian: no outside server, no external database and no paid AI key.

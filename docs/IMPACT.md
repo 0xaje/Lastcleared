@@ -81,6 +81,8 @@ All six completed routes agreed on the five answers. The most directly reproduci
 
 In a [historical replay of six FDA decisions](fda/), LastCleared used the preceding clearance for each comparison after the initial De Novo baseline. All 19 numeric differences matched the source arithmetic. Four yes/no changes went to human review. The records did not expose internal company limits or approval histories.
 
+In a separate [replay across five more device families](evidence/), all 40 field comparisons matched the expected arithmetic. Eight values changed and 32 stayed the same. In 14 comparisons, the engine correctly excluded entries from older baseline versions. [View the report and FDA sources](evidence/LastCleared-evidence.pdf).
+
 ## Next validation
 
 Ask independent quality reviewers to trace why a decision reopened, identify the records that still need attention and explain a release hold. Counterbalance the order using equivalent cases. Measure correct answers, missed dependencies and completion time before claiming operational savings.

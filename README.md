@@ -313,6 +313,8 @@ The recorded demo shows the 106 tests at the time of filming. Four review-impact
 
 In a [historical replay of six FDA decisions](docs/fda/), LastCleared used the preceding clearance for each comparison after the initial De Novo baseline. All 19 numeric differences matched the source arithmetic. Four yes/no changes went to human review. The records did not expose internal company limits or approval histories.
 
+In a separate [replay across five more device families](docs/evidence/), all 40 field comparisons matched the expected arithmetic. Eight values changed and 32 stayed the same. In 14 comparisons, the engine correctly excluded entries from older baseline versions. [View the report and FDA sources](docs/evidence/LastCleared-evidence.pdf).
+
 - **115 automated tests** (`npm test`) cover:
   - every calculation case, including 0.1 + 0.2, exactly at the limit, mismatched units, an out-of-date starting value, two saves at once, withdrawn and replaced changes, and new baseline versions
   - every path through the question check
