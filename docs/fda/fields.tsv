@@ -1,0 +1,24 @@
+record	field	unit	before	after	expectedDelta
+K200467	Type 1 minimum age	years	14	6	-8
+K232382	Type 1 minimum age	years	6	2	-4
+K232382	Profile basal ceiling with controller on	U/h	3	15	12
+K232382	Profile basal ceiling with controller off	U/h	15	15	0
+K232382	Correction factor minimum	mg/dL/U	10	10	0
+K232382	Correction factor maximum	mg/dL/U	200	600	400
+K232382	Weight entry minimum	lb	55	20	-35
+K232382	Weight entry maximum	lb	308	440	132
+K232382	Daily insulin user minimum	U/day	10	5	-5
+K232382	Daily insulin user maximum	U/day	100	200	100
+K232382	Daily insulin automatic minimum	U/day	5	2.5	-2.5
+K232382	Daily insulin automatic maximum	U/day	200	200	0
+K232382	Extended bolus maximum with controller on	h	2	8	6
+K232382	Extended bolus maximum with controller off	h	8	8	0
+K232382	Temporary basal permitted with controller on	boolean	false	true	NA
+K243823	Type 1 minimum age	years	2	2	0
+K243823	Type 2 indication listed	boolean	false	true	NA
+K250798	Type 1 minimum age	years	2	2	0
+K250798	Type 2 minimum age	years	18	18	0
+K250798	Lyumjev U-100 listed as compatible	boolean	false	true	NA
+K260429	Type 1 minimum age	years	2	2	0
+K260429	Type 2 minimum age	years	18	18	0
+K260429	Explicit type 1 pregnancy indication with suitable CGM listed	boolean	false	true	NA

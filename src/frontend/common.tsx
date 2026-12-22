@@ -20,6 +20,7 @@ import {
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
 import {
+  limitSummary,
   mainReason,
   nextStep,
   OUTCOME_TEXT,
@@ -116,7 +117,7 @@ export function LimitLine({ a, unit, limits }: { a: any; unit?: string; limits: 
   }
   const up = limits?.maxIncrease ? `+${limits.maxIncrease}` : 'none set';
   const down = limits?.maxDecrease ? `-${limits.maxDecrease}` : 'none set';
-  const over = (a.reasonCodes || []).includes('OVER_LIMIT');
+  const summary = limitSummary(a.reasonCodes || [], a.total);
   return (
     <Stack space="space.050">
       <Text>
@@ -125,7 +126,7 @@ export function LimitLine({ a, unit, limits }: { a: any; unit?: string; limits: 
       </Text>
       <Text size="small" color="color.text.subtle">
         Company limit: {up} / {down}
-        {unit ? ` ${unit}` : ''} from the cleared value. {over ? '⚠ Over the limit.' : 'Within the limit.'}
+        {unit ? ` ${unit}` : ''} from the cleared value. {summary}
         {limits?.reason ? ` Limit reason: ${limits.reason}` : ''}
       </Text>
     </Stack>

@@ -77,6 +77,10 @@ All six completed routes agreed on the five answers. The most directly reproduci
 
 **To repeat.** Use an isolated sample and follow the [judge guide](JUDGE_GUIDE.md) through the decision on C. Match the displayed project and release label. Compare the two routes in the order above, waiting for results at each step. Log actual keys, coverage gaps and failures. Issue numbers, permissions, linked records and timings vary by site. The live check covers one page of linked-work sources, separate from release scope. Counts of review events can include repeated reviews of one decision. The key lists show examples only.
 
+## Historical baseline check
+
+In a [historical replay of six FDA decisions](fda/), LastCleared used the preceding clearance for each comparison after the initial De Novo baseline. All 19 numeric differences matched the source arithmetic. Four yes/no changes went to human review. The records did not expose internal company limits or approval histories.
+
 ## Next validation
 
 Ask independent quality reviewers to trace why a decision reopened, identify the records that still need attention and explain a release hold. Counterbalance the order using equivalent cases. Measure correct answers, missed dependencies and completion time before claiming operational savings.

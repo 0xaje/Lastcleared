@@ -39,7 +39,9 @@ Apps for Specialized Industries
 
 ## Evidence and limitations
 
-See the [worked medical device example](IMPACT.md) for the FDA guidance, fictional limits, measured results and test procedure. The video shows 106 tests before the five additional checks for this review.
+See the [worked medical device example](IMPACT.md) for the FDA guidance, fictional limits, measured results and test procedure. The video shows 106 tests at filming. The suite now has 115.
+
+In a [historical replay of six FDA decisions](fda/), LastCleared used the preceding clearance for each comparison after the initial De Novo baseline. All 19 numeric differences matched the source arithmetic. Four yes/no changes went to human review. The records did not expose internal company limits or approval histories.
 
 ## How it uses Forge (technology requirement)
 
@@ -53,7 +55,7 @@ LastCleared is built entirely on Atlassian Forge and is eligible for Runs on Atl
 - **Jira and Confluence REST APIs** for issues, releases, links, comments and decision records.
 - **Teamwork Graph API** for missed work, with Jira issue links as a labelled backup.
 - **Rovo agent, Rovo skill, nine Rovo actions and `rovo:mcp`**, all sharing one action layer.
-- One pure TypeScript calculation core, with no Forge imports and exact decimal arithmetic, used by every screen, trigger, validator, agent action and MCP tool. 111 automated tests.
+- One pure TypeScript calculation core, with no Forge imports and exact decimal arithmetic, used by every screen, trigger, validator, agent action and MCP tool. 115 automated tests.
 
 ## Integration details
 

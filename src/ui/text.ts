@@ -2,6 +2,16 @@
 // No Forge imports.
 import type { ChangeState, ReasonCode } from '../core/calculate';
 
+export function limitSummary(codes: readonly ReasonCode[], total: string | null): string {
+  if (codes.includes('OVER_LIMIT')) return '⚠ Over the limit.';
+  if (codes.includes('NO_LIMIT_SET')) return 'No limit set for this direction.';
+  if (codes.includes('LIMIT_MISSING_REASON')) return 'The limit needs a written reason.';
+  if (codes.includes('AT_LIMIT')) return 'Exactly at the limit.';
+  if (codes.includes('WITHIN_LIMIT')) return 'Within the limit.';
+  if (total === '0') return codes.includes('NO_VALUE_CHANGE') ? 'No change.' : 'Back at the cleared value.';
+  return 'Limit comparison unavailable.';
+}
+
 export type LozengeAppearance = 'default' | 'success' | 'removed' | 'inprogress' | 'new' | 'moved';
 
 export const STATE_LABEL: Record<ChangeState, string> = {

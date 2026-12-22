@@ -384,7 +384,7 @@ function checkLimit(
     overLimit: false,
   };
   if (limits.direction === 'none') {
-    reasons.add('WITHIN_LIMIT');
+    // Zero displacement has no direction and needs no limit comparison.
     return { state: 'ready_for_decision', limits };
   }
   const rawLimit = limits.direction === 'increase' ? c.maxIncrease : c.maxDecrease;

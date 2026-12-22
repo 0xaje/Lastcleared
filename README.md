@@ -9,7 +9,7 @@ It compares proposed changes with the last cleared version. When the total cross
 it holds the proposal and **reopens earlier decisions for review.**
 
 [![CI](https://github.com/0xaje/Lastcleared/actions/workflows/ci.yml/badge.svg)](https://github.com/0xaje/Lastcleared/actions/workflows/ci.yml)
-![111 tests](https://img.shields.io/badge/tests-111%20passing-2ea44f)
+![115 tests](https://img.shields.io/badge/tests-115%20passing-2ea44f)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 ![Runs on Atlassian](https://img.shields.io/badge/Runs%20on%20Atlassian-eligible-0052CC)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
@@ -309,9 +309,11 @@ FDA sources: [Deciding When to Submit a 510(k) for a Software Change to an Exist
 
 ## Tested
 
-The recorded demo shows the 106 tests at the time of filming. Four review-impact tests and a bounded calculation benchmark were added afterward.
+The recorded demo shows the 106 tests at the time of filming. Four review-impact tests, a bounded calculation benchmark and four limit-message tests were added afterward.
 
-- **111 automated tests** (`npm test`) cover:
+In a [historical replay of six FDA decisions](docs/fda/), LastCleared used the preceding clearance for each comparison after the initial De Novo baseline. All 19 numeric differences matched the source arithmetic. Four yes/no changes went to human review. The records did not expose internal company limits or approval histories.
+
+- **115 automated tests** (`npm test`) cover:
   - every calculation case, including 0.1 + 0.2, exactly at the limit, mismatched units, an out-of-date starting value, two saves at once, withdrawn and replaced changes, and new baseline versions
   - every path through the question check
   - every way a decision reopens, closes or must not repeat
