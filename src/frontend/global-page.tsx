@@ -1,3 +1,4 @@
+import { ChoiceField } from './common';
 // LastCleared global page: what needs attention, devices and baselines, the ledger,
 // reopened decisions and settings.
 import React, { useEffect, useState } from 'react';
@@ -7,6 +8,7 @@ import ForgeReconciler, {
   Button,
   CheckboxGroup,
   DynamicTable,
+  Frame,
   ErrorMessage,
   Heading,
   Inline,
@@ -28,7 +30,7 @@ import ForgeReconciler, {
   UserPicker,
 } from '@forge/react';
 import { mainReason, NO_PATIENT_DATA, REOPEN_CAUSE_TEXT, withUnit } from '../ui/text';
-import { call, cardStyle, ErrorBox, ReopenCard, SampleBadge, StateLozenge } from './common';
+import { PageIntro, Measures, call, cardStyle, ErrorBox, ReopenCard, SampleBadge, StateLozenge } from './common';
 import { BaselinePageButton, MissedWorkTab, PastChangesPanel, ReleasesTab, ReportsTab, SetupCheck } from './more';
 
 const SENSITIVITY_OPTIONS = [
@@ -82,7 +84,7 @@ function SampleLoader({ onLoaded }: { onLoaded: () => void }) {
     });
   };
   useEffect(loadProjects, []);
-  const options = projects.map((p) => ({ label: `${p.name} (${p.key})`, value: p.key }));
+  const options = projects.map((p) => ({ label: `${p.key} · ${p.name}`, value: p.key }));
   if (!loaded) return <Loading what="Jira projects" />;
   if (listError || !projects.length) {
     return (
@@ -103,7 +105,7 @@ function SampleLoader({ onLoaded }: { onLoaded: () => void }) {
   return (
     <Stack space="space.100">
       <Label labelFor="sample-project">Project for the 7 sample Jira issues</Label>
-      <Select inputId="sample-project" options={options} value={options.find((o) => o.value === project)} onChange={(o: any) => setProject(o?.value)} />
+      <ChoiceField inputId="sample-project" options={options} value={options.find((o) => o.value === project)} onChange={(o: any) => setProject(o?.value)} />
       {error ? <ErrorMessage>{error}</ErrorMessage> : null}
       <Inline space="space.100" alignBlock="center">
         <Button
@@ -197,11 +199,34 @@ function HomeTab({ data, reload, goTo }: { data: any; reload: () => void; goTo: 
   const openReopens = data.reopened || [];
   return (
     <Stack space="space.300">
-      {data.sampleLoaded ? (
-        <SectionMessage appearance="discovery" title="Fictional sample data is loaded">
-          <Text>Records marked “Fictional sample data” are for demonstration only. Limits in the sample are example limits, not FDA numbers. Reset them under Settings.</Text>
-        </SectionMessage>
-      ) : null}
+      {data.devices.some((d:any)=>d.characteristics.some((c:any)=>c.kind==='number')) ? <Frame resource="change-review" /> : null}
+      <Inline space="space.150" alignBlock="center" spread="space-between" shouldWrap>
+        <Heading as="h3" size="medium">Review queue</Heading>
+        <Button onClick={()=>goTo(8)}>Open walkthrough</Button>
+      </Inline>
+      <Measures items={[[ 'Held changes',data.held.length],['Reopened decisions',openReopens.length],['Ready for decision',data.ready.length],['Cannot assess',data.problems.length]]}/>
+      {data.sampleLoaded?<Text size="small" color="color.text.subtle">Sample records are fictional. The example limits are company rules. Manage sample data in Settings.</Text>:null}
+      <Stack space="space.100">
+        <Heading as="h3" size="small">
+          Earlier decisions that need another look ({openReopens.length})
+        </Heading>
+        {!openReopens.length ? <Text color="color.text.subtle">None. No earlier decision is waiting.</Text> : null}
+        {openReopens.slice(0, 5).map((r: any) => (
+          <Text key={r.event.id}>
+            • <IssueLink issueKey={r.decisionIssueKey} /> — {REOPEN_CAUSE_TEXT[r.event.cause as keyof typeof REOPEN_CAUSE_TEXT]}
+            {r.causedByIssueKey ? `, caused by ${r.causedByIssueKey}` : ''}
+          </Text>
+        ))}
+        {openReopens.length ? (
+          <Inline>
+            <Button onClick={() => goTo(3)}>Review reopened decisions</Button>
+          </Inline>
+        ) : null}
+      </Stack>
+      <AttentionList title="Held changes" items={data.held || []} empty="No change is held." />
+      <AttentionList title="Ready for a decision" items={data.ready || []} empty="Nothing is waiting for a decision." />
+      <AttentionList title="Cannot assess" items={data.problems || []} empty="No change has missing or conflicting information." />
+      <Heading as="h3" size="medium">Counted device values</Heading>
       <Inline space="space.200" shouldWrap>
         {(data.devices || []).map((d: any) => (
           <Box key={d.baselineId} xcss={cardStyle}>
@@ -223,26 +248,6 @@ function HomeTab({ data, reload, goTo }: { data: any; reload: () => void; goTo: 
           </Box>
         ))}
       </Inline>
-      <Stack space="space.100">
-        <Heading as="h3" size="small">
-          Earlier decisions that need another look ({openReopens.length})
-        </Heading>
-        {!openReopens.length ? <Text color="color.text.subtle">None. No earlier decision is waiting.</Text> : null}
-        {openReopens.slice(0, 5).map((r: any) => (
-          <Text key={r.event.id}>
-            • <IssueLink issueKey={r.decisionIssueKey} /> — {REOPEN_CAUSE_TEXT[r.event.cause as keyof typeof REOPEN_CAUSE_TEXT]}
-            {r.causedByIssueKey ? `, caused by ${r.causedByIssueKey}` : ''}
-          </Text>
-        ))}
-        {openReopens.length ? (
-          <Inline>
-            <Button onClick={() => goTo(3)}>Review reopened decisions</Button>
-          </Inline>
-        ) : null}
-      </Stack>
-      <AttentionList title="Held changes" items={data.held || []} empty="No change is held." />
-      <AttentionList title="Ready for a decision" items={data.ready || []} empty="Nothing is waiting for a decision." />
-      <AttentionList title="Cannot assess" items={data.problems || []} empty="No change has missing or conflicting information." />
     </Stack>
   );
 }
@@ -309,7 +314,7 @@ function BaselineForm({ device, newClearance, onDone, onCancel }: { device?: any
           </Stack>
         </Inline>
         <Heading as="h4" size="xsmall">
-          Characteristics
+          Device characteristics
         </Heading>
         <Text size="small" color="color.text.subtle">
           Limits belong to your company, not the FDA. Every limit needs a written reason; you are recorded as its owner.
@@ -317,6 +322,7 @@ function BaselineForm({ device, newClearance, onDone, onCancel }: { device?: any
         {form.characteristics.map((c: any, i: number) => (
           <Box key={i} xcss={cardStyle}>
             <Stack space="space.100">
+              <Heading as="h4" size="small">Characteristic {i+1}</Heading>
               <Inline space="space.150" shouldWrap>
                 <Stack space="space.050">
                   <Label labelFor={`c-name-${i}`}>Name</Label>
@@ -450,6 +456,7 @@ function DevicesTab({ data, reload }: { data: any; reload: () => void }) {
             <Text size="small" color="color.text.subtle">
               {d.clearanceNumber ? `510(k) ${d.clearanceNumber} · ` : ''}cleared version {d.clearedVersion} on {d.clearedOn} · baseline version {d.version}, revision {d.revision}
             </Text>
+            <Measures items={[[ 'Characteristics',d.characteristics.length],['Numeric limits',d.characteristics.filter((c:any)=>c.kind==='number'&&(c.maxIncrease!=null||c.maxDecrease!=null)).length],['Baseline revision',d.revision]]}/>
             <DynamicTable
               label={`Characteristics of ${d.deviceName}`}
               head={{
@@ -501,7 +508,7 @@ function DevicesTab({ data, reload }: { data: any; reload: () => void }) {
 
 function LedgerTab({ data }: { data: any }) {
   const options = (data.devices || []).flatMap((d: any) =>
-    (d.characteristics || []).filter((c: any) => c.kind === 'number').map((c: any) => ({ label: `${d.deviceName} — ${c.name}`, value: `${d.baselineId}|${c.id}` })),
+    (d.characteristics || []).filter((c: any) => c.kind === 'number').map((c: any) => ({ label: `${c.name} · ${d.deviceName}`, value: `${d.baselineId}|${c.id}` })),
   );
   const [selected, setSelected] = useState<string | undefined>(options[0]?.value);
   const [ledger, setLedger] = useState<any>(null);
@@ -512,17 +519,21 @@ function LedgerTab({ data }: { data: any }) {
   useEffect(() => {
     if (!selected) return;
     const [baselineId, characteristicId] = selected.split('|');
+    let stale=false;
     setLoading(true);
     Promise.all([call('ledger', { baselineId, characteristicId }), call<any[]>('allChanges', { baselineId, characteristicId })]).then(([l, all]) => {
+      if (stale) return;
       setLoading(false);
       if (!l.ok) return setError(l.error);
       setError('');
       setLedger(l.data);
+      if (!all.ok) setError(all.error);
       if (all.ok) {
         const counted = new Set((l.data.rows || []).map((r: any) => r.changeId));
         setPending((all.data || []).filter((v: any) => !counted.has(v.change.id) && v.change.lifecycle !== 'withdrawn'));
       }
     });
+    return ()=>{stale=true};
   }, [selected]);
 
   if (!options.length) return <Text>No number characteristics yet. Add a device on the Devices tab.</Text>;
@@ -565,16 +576,13 @@ function LedgerTab({ data }: { data: any }) {
   return (
     <Stack space="space.200">
       <Label labelFor="ledger-char">Characteristic</Label>
-      <Select inputId="ledger-char" options={options} value={options.find((o: any) => o.value === selected)} onChange={(o: any) => setSelected(o?.value)} />
+      <ChoiceField inputId="ledger-char" options={options} value={options.find((o: any) => o.value === selected)} onChange={(o: any) => {setPending([]);setLedger(null);setSelected(o?.value)}} />
       {error ? <ErrorBox error={error} /> : null}
       {loading ? <Loading what="the ledger" /> : null}
       {ledger && !loading ? (
         <Stack space="space.200">
+          <Measures items={[[ 'Cleared',withUnit(ledger.clearedValue,unit)],['Counted now',withUnit(ledger.currentValue,unit)],['Since clearance',withUnit(ledger.total,unit)],['Waiting',pending.length]]}/>
           <Stack space="space.050">
-            <Text>
-              {`Cleared value ${withUnit(ledger.clearedValue, unit)}. Current value ${withUnit(ledger.currentValue, unit)}.`}
-            </Text>
-            <Text weight="bold">{`Total since clearance ${withUnit(ledger.total, unit)}`}</Text>
             <Text>
               {`Company limit: +${ledger.characteristic.maxIncrease ?? 'none'} / -${ledger.characteristic.maxDecrease ?? 'none'}${unit ? ` ${unit}` : ''} from the cleared value${ledger.limitOwnerName ? `, owned by ${ledger.limitOwnerName}` : ''}.`}
             </Text>
@@ -672,6 +680,7 @@ function ReopenedTab({ onChanged }: { onChanged: () => void }) {
         A new change can make an earlier decision wrong. These decisions were reopened because the total crossed a limit, something their reasoning relied on changed, or the
         baseline was corrected. Reopening never edits the old decision; reaffirm or replace it with a reason.
       </Text>
+      <Measures items={[[ 'Open reviews',data.items.filter((i:any)=>i.isOpen).length],['Closed reviews',data.items.filter((i:any)=>!i.isOpen).length]]}/>
       <Inline space="space.100">
         <Button appearance={showAll ? 'default' : 'primary'} onClick={() => setShowAll(false)}>
           Needs another look
@@ -722,7 +731,7 @@ function SettingsTab({ home, reload }: { home: any; reload: () => void }) {
   if (error && !data) return <ErrorBox error={error} onRetry={load} />;
   if (!data || !form) return <Loading what="settings" />;
 
-  const projectOptions = projects.map((p) => ({ label: `${p.name} (${p.key})`, value: p.key }));
+  const projectOptions = projects.map((p) => ({ label: `${p.key} · ${p.name}`, value: p.key }));
 
   async function save() {
     setBusy(true);
@@ -745,6 +754,8 @@ function SettingsTab({ home, reload }: { home: any; reload: () => void }) {
 
   return (
     <Stack space="space.300">
+      <Inline space="space.100" shouldWrap><Lozenge appearance="inprogress">{data.isAdmin?'Jira admin':'Jira user'}</Lozenge>
+        <Lozenge appearance={data.isReviewer?'success':'default'}>{data.isReviewer?'Reviewer':'View only for decisions'}</Lozenge></Inline>
       <SetupCheck />
       <Text>
         You are signed in as {data.isAdmin ? 'a Jira admin' : 'a Jira user'}
@@ -757,8 +768,9 @@ function SettingsTab({ home, reload }: { home: any; reload: () => void }) {
             Who and what is covered
           </Heading>
           {!data.isAdmin ? <Text color="color.text.subtle">Only Jira admins can change these settings.</Text> : null}
+          <Text size="small" color="color.text.subtle">Named reviewers manage cleared baselines, company limits and decisions.</Text>
           <UserPicker
-            label="Named reviewers (they create baselines, set limits and record decisions)"
+            label="Named reviewers"
             name="reviewers"
             isMulti
             defaultValue={form.reviewerAccountIds || []}
@@ -772,7 +784,8 @@ function SettingsTab({ home, reload }: { home: any; reload: () => void }) {
             value={projectOptions.filter((o) => (form.projectKeys || []).includes(o.value))}
             onChange={(opts: any) => setForm({ ...form, projectKeys: (opts || []).map((o: any) => o.value) })}
           />
-          <Text weight="semibold">Sensitive change types (always go to a person)</Text>
+          {projectOptions.filter(o=>(form.projectKeys||[]).includes(o.value)).map(o=><Text key={o.value} size="small">{o.label}</Text>)}
+          <Heading as="h4" size="xsmall">Human review</Heading>
           <Text size="small" color="color.text.subtle">
             Alarm, algorithm, input and platform characteristics are always sensitive. Tick “Standard” to send every change to a person.
           </Text>
@@ -782,7 +795,7 @@ function SettingsTab({ home, reload }: { home: any; reload: () => void }) {
             onChange={(v: string[]) => setForm({ ...form, extraSensitiveTypes: v || [] })}
             options={[{ value: 'standard', label: 'Standard' }]}
           />
-          <Label labelFor="reminder">Remind about waiting decisions after (days)</Label>
+          <Label labelFor="reminder">Reminder interval (days)</Label>
           <Textfield id="reminder" type="number" value={String(form.reminderDays ?? 3)} onChange={(e: any) => setForm({ ...form, reminderDays: e.target.value })} />
           <Label labelFor="release-status">Jira statuses that mean “released” (comma separated)</Label>
           <Textfield id="release-status" value={form.releaseStatusText} onChange={(e: any) => setForm({ ...form, releaseStatusText: e.target.value })} />
@@ -873,11 +886,12 @@ function SettingsTab({ home, reload }: { home: any; reload: () => void }) {
   );
 }
 
-const panelStyle = xcss({ width: '100%' });
+const panelStyle = xcss({ backgroundColor: 'elevation.surface.sunken', borderRadius:'border.radius', width: '100%' });
 
 // ---------------- App ----------------
 
 function App() {
+  const [revision, setRevision] = useState(0);
   const [home, setHome] = useState<any>(null);
   const [error, setError] = useState('');
   const [tab, setTab] = useState(0);
@@ -887,6 +901,7 @@ function App() {
     if (!r.ok) return setError(r.error);
     setError('');
     setHome(r.data);
+    setRevision(v=>v+1);
   }
   useEffect(() => {
     load();
@@ -898,12 +913,8 @@ function App() {
 
   return (
     <Stack space="space.200">
-      <Inline space="space.100" alignBlock="center" spread="space-between">
-        <Text color="color.text.subtle">Every change since the last FDA clearance, separately and together.</Text>
-        <Button appearance="subtle" onClick={load}>
-          Refresh
-        </Button>
-      </Inline>
+      <PageIntro index={tab} refresh={load} sample={home.sampleLoaded}/>
+      {error?<ErrorBox error={error} onRetry={load}/>:null}
       <Tabs id="lastcleared-tabs" selected={tab} onChange={(i: number) => setTab(i)}>
         <TabList>
           <Tab>Home</Tab>
@@ -914,10 +925,11 @@ function App() {
           <Tab>Missed work</Tab>
           <Tab>Reports</Tab>
           <Tab>Settings</Tab>
+          <Tab>Walkthrough</Tab>
         </TabList>
         <TabPanel>
           <Box padding="space.200" xcss={panelStyle}>
-            <HomeTab data={home} reload={load} goTo={setTab} />
+            {tab===0?<HomeTab key={revision} data={home} reload={load} goTo={setTab} />:null}
           </Box>
         </TabPanel>
         <TabPanel>
@@ -943,6 +955,17 @@ function App() {
         <TabPanel>
           <Box padding="space.200" xcss={panelStyle}>{tab === 7 ? <SettingsTab home={home} reload={load} /> : <Text>Open the Settings tab to load it.</Text>}</Box>
         </TabPanel>
+        <TabPanel><Box padding="space.200" xcss={panelStyle}><Stack space="space.200">
+          {[
+            ['01   Establish the baseline','In the fictional example, the cleared monitor averages heart rate over 10 seconds. The company allows an increase of 5 seconds.','Devices',1],
+            ['02   Trace the counted changes','Two documented changes bring the value to 12 and then 14 seconds. Check the live ledger for later decisions.','Ledger',2],
+            ['03   Compare 16 and 15 seconds','Preview 16 seconds for a total of +6, then 15 for +5. A preview saves nothing. The step depends on the current ledger.','Home',0],
+            ['04   Review the assumptions','A change back within the limit can close limit-based reviews. A decision that relied on the averaging time itself can still need a reviewer.','Reopened',3],
+            ['05   Check the release','Look for unassessed work and check the whole release before moving a change to Done.','Releases',4]
+          ].map(([title,body,destination,i])=><Box key={title} xcss={cardStyle}><Stack space="space.100">
+            <Heading as="h3" size="small">{title}</Heading><Text>{body}</Text><Inline><Button onClick={()=>setTab(Number(i))}>Open {destination}</Button></Inline>
+          </Stack></Box>)}
+        </Stack></Box></TabPanel>
       </Tabs>
     </Stack>
   );

@@ -10,9 +10,11 @@ import {
   Label,
   Lozenge,
   RadioGroup,
+  Select,
   SectionMessage,
   Stack,
   Text,
+  Textfield,
   TextArea,
   xcss,
 } from '@forge/react';
@@ -40,6 +42,7 @@ export async function call<T = any>(name: string, payload: Record<string, unknow
 }
 
 export const cardStyle = xcss({
+  backgroundColor: 'elevation.surface',
   borderColor: 'color.border',
   borderStyle: 'solid',
   borderWidth: 'border.width',
@@ -48,7 +51,7 @@ export const cardStyle = xcss({
 });
 
 export const numberStyle = xcss({
-  backgroundColor: 'elevation.surface.sunken',
+  backgroundColor: 'color.background.accent.blue.subtlest',
   borderRadius: 'border.radius',
   padding: 'space.150',
   minWidth: '140px',
@@ -142,10 +145,12 @@ export function Assessment({ view }: { view: any }) {
         <SampleBadge show={view.change?.isSample} />
       </Inline>
       <Text>{mainReason(a.reasonCodes || [])}</Text>
-      {a.kind === 'number' ? (
+      {view.change?.startingValue != null && view.change?.newValue != null ?
+        <Text weight="semibold">{withUnit(view.change.startingValue,view.unit)} → {withUnit(view.change.newValue,view.unit)}</Text> : null}
+      {a.kind === 'number' && a.thisChange != null && a.total != null ? (
         <Inline space="space.200" shouldWrap>
           <BigNumber label="This change" value={a.thisChange} unit={view.unit} />
-          <BigNumber label="Total since clearance" value={a.total} unit={view.unit} note={`Earlier counted changes: ${(a.changesIncluded || []).filter((id: string) => id !== view.change?.id).length}, plus this one`} />
+          <BigNumber label={view.change?.lifecycle==='draft'?'Proposed total':'Total since clearance'} value={a.total} unit={view.unit} note={`${(a.changesIncluded || []).filter((id: string) => id !== view.change?.id).length} earlier counted changes · ${view.change?.lifecycle === "draft" ? "Draft excluded from ledger" : "Includes this change"}`} />
         </Inline>
       ) : null}
       <LimitLine a={a} unit={view.unit} limits={view.limits} />
@@ -281,7 +286,7 @@ export function DecisionForm({ view, characteristics, onDone, onCancel }: { view
           Record a decision
         </Heading>
         <Text size="small" color="color.text.subtle">
-          This is a recorded decision by a named reviewer. LastCleared does the arithmetic; you decide. Decisions are added, never overwritten.
+          Your name and reason will be recorded. Earlier decisions stay in the history.
         </Text>
         <Label labelFor="decision-outcome">Outcome</Label>
         <RadioGroup
@@ -290,7 +295,8 @@ export function DecisionForm({ view, characteristics, onDone, onCancel }: { view
           onChange={(ev: any) => setOutcome(ev.target.value)}
           options={Object.entries(OUTCOME_TEXT).map(([value, label]) => ({ value, label }))}
         />
-        <Label labelFor="decision-reason">Reason (required, at least 10 characters)</Label>
+        <Label labelFor="decision-reason">Reason for this decision</Label>
+        <Text size="small" color="color.text.subtle">Explain the evidence and assumptions you relied on. Use at least 10 characters.</Text>
         <TextArea id="decision-reason" value={reason} onChange={(ev: any) => setReason(ev.target.value)} />
         {others.length ? (
           <Stack space="space.050">
@@ -333,4 +339,67 @@ export function DecisionHistory({ decisions }: { decisions: any[] }) {
       ))}
     </Stack>
   );
+}
+
+
+const sections = [
+  ['Change review', 'Compare a proposal with the cleared device and follow the decisions it affects.'],
+  ['Device baselines', 'Compare the cleared version with the latest counted values and company limits.'],
+  ['Change ledger', 'Trace each counted change from clearance. Proposals appear separately.'],
+  ['Earlier decisions', 'Review the original reasoning before reaffirming or replacing a decision.'],
+  ['Release readiness', 'Check each issue and the combined effect of the release.'],
+  ['Missed work', 'Find linked issues and development activity that still need assessment.'],
+  ['Reports & evidence', 'Prepare a draft for review, check linked records or export the ledger.'],
+  ['Workspace settings', 'Check connections, reviewer access and monitoring coverage.'],
+  ['Walkthrough', 'Follow one change from the cleared baseline to a human decision.'],
+];
+export function PageIntro({index, sample, refresh}:{index:number;sample:boolean;refresh:()=>void}) {
+  return <Inline space="space.150" alignBlock="center" shouldWrap spread="space-between">
+    <Stack space="space.050">
+      <Inline space="space.100" alignBlock="center" shouldWrap>
+        <Heading as="h2" size="large">{sections[index][0]}</Heading>
+        <SampleBadge show={sample}/>
+      </Inline>
+      <Text color="color.text.subtle">{sections[index][1]}</Text>
+    </Stack>
+    <Button onClick={refresh}>Refresh</Button>
+  </Inline>;
+}
+export function Measures({items}:{items:[string,string|number][]}) {
+  return <Inline space="space.150" shouldWrap>
+    {items.map(([label,value])=><Box key={label} xcss={numberStyle}>
+      <Stack space="space.050"><Text color="color.text.subtle" size="small">{label}</Text>
+      <Heading as="span" size="large">{String(value)}</Heading></Stack>
+    </Box>)}
+  </Inline>;
+}
+
+
+// Keep the identifying part first. Full selections stay readable in narrow issue panels.
+type Choice = { label: string; value: string };
+export function ChoiceField({inputId,options,value,onChange,isDisabled,placeholder}:{
+  inputId:string; options:Choice[]; value?:Choice; onChange:(choice:Choice)=>void; isDisabled?:boolean;placeholder?:string;
+}) {
+  const [query,setQuery]=useState('');
+  const [open,setOpen]=useState(false);
+  const matches=options.filter(o=>o.label.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
+  if (isDisabled && value) return <Text weight="semibold">{value.label}</Text>;
+  if (!options.some(o=>o.label.length>24)) return (
+    <Select inputId={inputId} options={options} value={value??null} placeholder={placeholder||'Choose an option'}
+      isDisabled={isDisabled} onChange={(o:any)=>{if(o)onChange(o)}}/>
+  );
+  return <Stack space="space.100">
+    <Inline space="space.100" shouldWrap alignBlock="center">
+      <Text weight="semibold">{value?.label??placeholder??'No selection yet'}</Text>
+      <Button isDisabled={isDisabled} onClick={()=>{setQuery('');setOpen(!open)}}>{open?'Close choices':value?'Change selection':'Choose'}</Button>
+    </Inline>
+    {open&&!isDisabled?<Box xcss={cardStyle}><Stack space="space.100">
+      <Label labelFor={inputId}>Filter choices</Label>
+      <Textfield id={inputId} value={query} onChange={(e:any)=>setQuery(e.target.value)}/>
+      {!matches.length?<Text>No matches. Try a shorter name.</Text>:null}
+      {matches.length>20?<Text>Showing 20 of {matches.length}. Use the filter to narrow the list.</Text>:null}
+      {matches.length?<RadioGroup name={inputId+'-choices'} options={matches.slice(0,20)} value={value?.value}
+        onChange={(e:any)=>{const option=matches.find(o=>o.value===e.target.value);if(option){onChange(option);setOpen(false);setQuery('')}}}/>:null}
+    </Stack></Box>:null}
+  </Stack>;
 }

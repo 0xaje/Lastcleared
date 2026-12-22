@@ -7,12 +7,16 @@
   "scripts": {
     "lint": "eslint --ext .ts,.tsx src test",
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test:review": "node review-test.cjs",
+    "build": "node build-review.cjs"
   },
   "devDependencies": {
     "@typescript-eslint/parser": "^8.48.1",
+    "esbuild": "0.25.12",
     "eslint": "^8.56.0",
     "eslint-plugin-react-hooks": "^4.6.0",
+    "playwright-core": "1.66.1",
     "typescript": "^5.7.3",
     "vitest": "^3.0.5"
   },

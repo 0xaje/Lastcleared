@@ -2,9 +2,9 @@
 // It reads the same backend as the issue panel and only points to the panel for actions,
 // so a held change is visible the moment someone opens the issue.
 import React, { useEffect, useState } from 'react';
-import ForgeReconciler, { Inline, SectionMessage, Spinner, Stack, Text } from '@forge/react';
+import ForgeReconciler, { Box, Inline, SectionMessage, Spinner, Stack, Text } from '@forge/react';
 import { mainReason, withUnit } from '../ui/text';
-import { call, ErrorBox, SampleBadge, StateLozenge } from './common';
+import { cardStyle, call, ErrorBox, SampleBadge, StateLozenge } from './common';
 
 function App() {
   const [data, setData] = useState<any>(null);
@@ -49,17 +49,18 @@ function App() {
       {active.map((v: any) => {
         const a = v.assessment;
         return (
-          <Stack key={v.change.id} space="space.050">
+          <Box key={v.change.id} xcss={cardStyle}><Stack space="space.100">
             <Inline space="space.100" alignBlock="center" shouldWrap>
               <StateLozenge state={a.state} />
               <SampleBadge show={v.change.isSample} />
             </Inline>
             <Text weight="semibold">{v.characteristicName}</Text>
             {a.thisChange !== null && a.thisChange !== undefined ? (
-              <Text>{`This change ${withUnit(a.thisChange, v.unit)} · Total since clearance ${withUnit(a.total, v.unit)}`}</Text>
+              <Stack space="space.050"><Text size="small">This change {withUnit(a.thisChange,v.unit)}</Text><Text weight="bold">{v.change.lifecycle==='draft'?'Proposed total':'Since clearance'} {withUnit(a.total,v.unit)}</Text></Stack>
             ) : null}
+            {v.change.lifecycle==='draft'?<Text size="small">Draft only. The counted value has not changed.</Text>:null}
             <Text size="small">{mainReason(a.reasonCodes || [])}</Text>
-          </Stack>
+          </Stack></Box>
         );
       })}
       {openReopens ? (

@@ -57,3 +57,6 @@ Thumbs.db
 
 # Private notes kept out of git
 *.private.md
+
+# Bundled Forge Frame
+/resource/review/

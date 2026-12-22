@@ -19,7 +19,7 @@ A five-minute test with **fictional** sample data. No real device, company or pa
 ### 1. Load the sample data
 1. In Jira, open **Apps > LastCleared**.
 2. Open the **Settings** tab. Under **Fictional sample data**, pick a Jira software or business project (any project you can create issues in) and choose **Load sample data**. On a brand-new site with no project, the screen says how to create one. It takes about 15 seconds.
-3. Open **Home**. You should see:
+3. Open **Home**. The **Walkthrough** tab also links to each step. In a fresh sample you should see:
    - *Demo Heart Monitor (fictional)*, cleared at 10 seconds heart-rate averaging time, with an example limit of 5 seconds either way.
    - **Earlier decisions that need another look (3).**
    - **Held changes**, including change C at **total since clearance +6 s**.
@@ -27,9 +27,9 @@ A five-minute test with **fictional** sample data. No real device, company or pa
 The story: changes A (10 to 12 s) and B (12 to 14 s) were each documented to file. Change C (14 to 16 s) is only +2 s on its own, but the total since clearance is +6 s, past the +5 s limit. So C is held, **and A and B reopen**, because the reasoning behind them assumed a smaller total.
 
 ### 2. See why change C is held
-1. On **Home**, select the issue for change C, *Steadier heart-rate display in paediatric mode*.
+1. On **Home**, scroll to **Held changes** and select the issue for change C, *Steadier heart-rate display in paediatric mode*.
 2. In the issue's right-hand column, expand **LastCleared** for a short summary.
-3. To act, select the **Apps** button under the issue title, then **LastCleared**. The panel shows **This change +2 s**, **Total since clearance +6 s**, the cleared value, the limit and the next step.
+3. To act, select the **Apps** button under the issue title, then **LastCleared**. The panel shows **This change +2 s**, **Proposed total +6 s**, the cleared value, the limit and the next step.
 
 To reproduce the original hold, try the optional workflow rule, Rovo explanation and MCP preview **before editing C**. Later checks use the updated ledger.
 
@@ -41,7 +41,7 @@ To reproduce the original hold, try the optional workflow rule, Rovo explanation
 Change G (trend window) is reopened in a different way: its reviewer said the decision relied on the averaging time, and change C changed that.
 
 ### 4. Change C to 15 seconds
-First use **What if?** to preview 15 seconds without saving. This is a projected total of +5 s. The ledger remains at 14 seconds until C is documented.
+In **Home**, choose **Change characteristic** and search for **Heart-rate averaging time** if needed. Select **15 s · Limit** in the preview, or enter **15** and choose **Preview**. Expand **Earlier decisions** to compare the two removed limit triggers with the remaining dependency. The preview saves nothing. This is a projected total of +5 s. The ledger remains at 14 seconds until C is documented.
 
 1. In the panel on change C, choose **Edit change** and set the new value to **15**, then choose **Submit for assessment**.
 2. The total becomes **+5 s**, exactly at the limit, which is within it. The reopened decisions on A and B close, and the history says why.

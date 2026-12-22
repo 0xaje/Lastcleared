@@ -1,3 +1,4 @@
+import { ChoiceField } from './common';
 // Global page parts: releases, missed work, reports, past changes, Confluence pages and the setup check.
 import React, { useEffect, useState } from 'react';
 import {
@@ -11,7 +12,6 @@ import {
   Link,
   Lozenge,
   SectionMessage,
-  Select,
   Spinner,
   Stack,
   Text,
@@ -20,7 +20,7 @@ import {
 } from '@forge/react';
 import { rovo } from '@forge/bridge';
 import { STATE_LABEL, withUnit } from '../ui/text';
-import { call, cardStyle, ErrorBox, SampleBadge, StateLozenge } from './common';
+import { Measures, call, cardStyle, ErrorBox, SampleBadge, StateLozenge } from './common';
 
 function IssueLink({ issueKey }: { issueKey?: string | null }) {
   if (!issueKey) return <Text>Past change</Text>;
@@ -42,7 +42,7 @@ function Busy({ what }: { what: string }) {
 }
 
 function deviceOptions(home: any) {
-  return (home.devices || []).map((d: any) => ({ label: `${d.deviceName}${d.isSample ? ' (fictional sample)' : ''}`, value: d.baselineId }));
+  return (home.devices || []).map((d: any) => ({ label: `${d.deviceName} · v${d.clearedVersion}`, value: d.baselineId }));
 }
 
 // ---------------- Past changes ----------------
@@ -91,7 +91,7 @@ export function PastChangesPanel({ device, onDone, onCancel }: { device: any; on
               <Inline key={i} space="space.100" alignBlock="end" shouldWrap>
                 <Stack space="space.050">
                   <Label labelFor={`pc-char-${i}`}>Characteristic</Label>
-                  <Select inputId={`pc-char-${i}`} options={charOptions} value={charOptions.find((o: any) => o.value === row.characteristicId)} onChange={(o: any) => setRows(rows.map((r, j) => (j === i ? { ...r, characteristicId: o?.value ?? '' } : r)))} />
+                  <ChoiceField inputId={`pc-char-${i}`} options={charOptions} value={charOptions.find((o: any) => o.value === row.characteristicId)} onChange={(o: any) => setRows(rows.map((r, j) => (j === i ? { ...r, characteristicId: o?.value ?? '' } : r)))} />
                 </Stack>
                 <Stack space="space.050">
                   <Label labelFor={`pc-val-${i}`}>New value</Label>
@@ -245,7 +245,7 @@ export function ReleasesTab({ sampleLoaded }: { sampleLoaded?: boolean }) {
   }, []);
   if (error && !options) return <ErrorBox error={error} onRetry={load} />;
   if (!options) return <Busy what="Loading releases" />;
-  const projectOptions = options.projects.map((p: any) => ({ label: `${p.name} (${p.key})`, value: p.key }));
+  const projectOptions = options.projects.map((p: any) => ({ label: `${p.key} · ${p.name}`, value: p.key }));
   const versions = options.projects.find((p: any) => p.key === project)?.versions ?? [];
   const versionOptions = versions.map((v: any) => ({ label: `${v.name}${v.released ? ' (released)' : ''}`, value: v.name }));
 
@@ -273,16 +273,16 @@ export function ReleasesTab({ sampleLoaded }: { sampleLoaded?: boolean }) {
         </Button>
       </Inline>
       <Inline space="space.200" alignBlock="end" shouldWrap>
-        <Box xcss={{ width: '260px' }}>
+        <Box xcss={{ width: '100%' }}>
         <Stack space="space.050">
           <Label labelFor="rel-project">Project</Label>
-          <Select isDisabled={busy} inputId="rel-project" spacing="compact" placeholder="Choose a project" options={projectOptions} value={projectOptions.find((o: any) => o.value === project)} onChange={(o: any) => { setProject(o?.value); setVersion(undefined); setResult(null); setError(''); }} />
+          <ChoiceField isDisabled={busy} inputId="rel-project" placeholder="Choose a project" options={projectOptions} value={projectOptions.find((o: any) => o.value === project)} onChange={(o: any) => { setProject(o?.value); setVersion(undefined); setResult(null); setError(''); }} />
         </Stack>
         </Box>
         {by === 'version' ? (
           <Stack space="space.050">
             <Label labelFor="rel-version">Release</Label>
-            <Select isDisabled={busy} inputId="rel-version" options={versionOptions} value={versionOptions.find((o: any) => o.value === version)} onChange={(o: any) => { setVersion(o?.value); setResult(null); setError(''); }} />
+            <ChoiceField isDisabled={busy} inputId="rel-version" options={versionOptions} value={versionOptions.find((o: any) => o.value === version)} onChange={(o: any) => { setVersion(o?.value); setResult(null); setError(''); }} />
           </Stack>
         ) : (
           <Stack space="space.050">
@@ -299,6 +299,7 @@ export function ReleasesTab({ sampleLoaded }: { sampleLoaded?: boolean }) {
       {error ? <ErrorMessage>{error}</ErrorMessage> : null}
       {result ? (
         <Stack space="space.200">
+          <Measures items={[[ 'Visible issues',result.issues.length],['Ready',result.issues.filter((i:any)=>i.ready).length],['Blockers',result.blockers.length]]}/>
           {result.ready ? (
             <SectionMessage appearance="success" title={`✓ No blockers found on visible issues in ${result.version}`}>
               <Text>{`All ${result.issues.length} visible issue(s) passed the check. A reviewer may have documented a change above a company limit.`}</Text>
@@ -405,9 +406,10 @@ export function MissedWorkTab() {
       {error ? <ErrorMessage>{error}</ErrorMessage> : null}
       {result ? (
         <Stack space="space.200">
-          <Inline space="space.100" alignBlock="center">
+          <Measures items={[[ 'Issues checked',result.checkedIssues],['In scope',result.totalIssues],['Page',result.page+' / '+result.pages]]}/>
+          <Inline space="space.100" alignBlock="center" shouldWrap>
             <Heading as="h3" size="small">
-              Results on this page
+              Coverage on this page
             </Heading>
             <StatusLozenge status={result.overall} />
             {result.pages > 1 ? (
@@ -507,7 +509,7 @@ export function ReportsTab({ home }: { home: any }) {
       <Inline space="space.200" alignBlock="end" shouldWrap>
         <Stack space="space.050">
           <Label labelFor="rep-device">Device</Label>
-          <Select inputId="rep-device" options={opts} value={opts.find((o: any) => o.value === device)} onChange={(o: any) => { setDevice(o?.value); setSince(null); setPublished(null); }} />
+          <ChoiceField inputId="rep-device" options={opts} value={opts.find((o: any) => o.value === device)} onChange={(o: any) => { setDevice(o?.value); setSince(null); setPublished(null); }} />
         </Stack>
       </Inline>
       {!opts.length ? <Text>Add a device first.</Text> : null}
@@ -515,10 +517,11 @@ export function ReportsTab({ home }: { home: any }) {
       <Box xcss={cardStyle}>
         <Stack space="space.150">
           <Heading as="h3" size="small">
-            Changes since last clearance (draft)
+            Changes since clearance
           </Heading>
+          <Inline><Lozenge appearance="new">Draft for expert review</Lozenge></Inline>
           <Text>
-            A starting list for a future 510(k) (the FDA premarket submission). FDA guidance expects a new 510(k) to describe changes made since the last clearance. Labelled as a draft for expert review.
+            Check counted changes and outstanding work before sharing the draft with a reviewer.
           </Text>
           <Inline space="space.100" shouldWrap>
             <Button appearance="primary" isDisabled={!device || !!busy} onClick={() => run('reportChangesSince', 'Building the list', { baselineId: device }, setSince)}>

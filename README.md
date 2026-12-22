@@ -18,7 +18,7 @@ it holds the proposal and **reopens earlier decisions for review.**
 
 **[Codegeist submission](https://devpost.com/software/lastcleared)** · **[Demo video](#demo-video)** · **[The story in 30 seconds](#the-story-in-30-seconds)** · **[Try it in 5 minutes](#try-it-in-5-minutes)** · **[How it works](#how-it-works)** · **[What it will never do](#what-lastcleared-will-never-do)**
 
-<img src="docs/images/issue-panel-held.jpg" alt="The LastCleared panel on a Jira issue: Held. This change +2 s, total since clearance +6 s, past the company limit of 5 s." width="900">
+<img src="docs/images/ui-held.png" alt="Fictional sample replay with a two-second step and a six-second total" width="900">
 
 </div>
 
@@ -46,44 +46,48 @@ Most tools ask *"Is this change okay?"* LastCleared also asks ***"Are the decisi
 
 ## Demo video
 
-**[Watch the LastCleared demo on YouTube](https://youtu.be/E5aDbvthsaU)** (3 minutes 39 seconds). You can [try the same scenario in Jira](docs/JUDGE_GUIDE.md).
+**[Watch the updated LastCleared demo on YouTube](https://youtu.be/FZsXEBIFBgw)** (3 minutes 39 seconds). You can [try the same scenario in Jira](docs/JUDGE_GUIDE.md).
 
 | Time | Scene |
 |---|---|
-| [0:00](https://youtu.be/E5aDbvthsaU?t=0) | Three small changes |
-| [0:14](https://youtu.be/E5aDbvthsaU?t=14) | The total crosses the company limit |
-| [0:28](https://youtu.be/E5aDbvthsaU?t=28) | Jira holds C at +6 s |
-| [0:44](https://youtu.be/E5aDbvthsaU?t=44) | Earlier decisions reopen |
-| [1:04](https://youtu.be/E5aDbvthsaU?t=64) | The reviewer checks the guidance questions |
-| [1:20](https://youtu.be/E5aDbvthsaU?t=80) | Preview 15 seconds without saving |
-| [1:31](https://youtu.be/E5aDbvthsaU?t=91) | Edit C, review G and document C |
-| [1:45](https://youtu.be/E5aDbvthsaU?t=105) | Open the Confluence decision record |
-| [1:58](https://youtu.be/E5aDbvthsaU?t=118) | Trace the running total in the ledger |
-| [2:05](https://youtu.be/E5aDbvthsaU?t=125) | C is ready, but three release blockers remain |
-| [2:18](https://youtu.be/E5aDbvthsaU?t=138) | Jira blocks the move to Done |
-| [2:25](https://youtu.be/E5aDbvthsaU?t=145) | Find missed work with Teamwork Graph |
-| [2:39](https://youtu.be/E5aDbvthsaU?t=159) | Ask the Rovo agent |
-| [2:50](https://youtu.be/E5aDbvthsaU?t=170) | Check a proposed change through MCP |
-| [3:02](https://youtu.be/E5aDbvthsaU?t=182) | How LastCleared works |
-| [3:17](https://youtu.be/E5aDbvthsaU?t=197) | Who makes the decision |
+| [0:00](https://youtu.be/FZsXEBIFBgw?t=0) | Three small changes |
+| [0:14](https://youtu.be/FZsXEBIFBgw?t=14) | The total crosses the company limit |
+| [0:28](https://youtu.be/FZsXEBIFBgw?t=28) | Jira holds C at +6 s |
+| [0:44](https://youtu.be/FZsXEBIFBgw?t=44) | Earlier decisions reopen |
+| [1:04](https://youtu.be/FZsXEBIFBgw?t=64) | The reviewer checks the guidance questions |
+| [1:20](https://youtu.be/FZsXEBIFBgw?t=80) | Preview 15 seconds without saving |
+| [1:31](https://youtu.be/FZsXEBIFBgw?t=91) | Edit C, review G and document C |
+| [1:45](https://youtu.be/FZsXEBIFBgw?t=105) | Open the Confluence decision record |
+| [1:58](https://youtu.be/FZsXEBIFBgw?t=118) | Trace the running total in the ledger |
+| [2:05](https://youtu.be/FZsXEBIFBgw?t=125) | C is ready, but three release blockers remain |
+| [2:18](https://youtu.be/FZsXEBIFBgw?t=138) | Jira blocks the move to Done |
+| [2:25](https://youtu.be/FZsXEBIFBgw?t=145) | Find missed work with Teamwork Graph |
+| [2:39](https://youtu.be/FZsXEBIFBgw?t=159) | Ask the Rovo agent |
+| [2:50](https://youtu.be/FZsXEBIFBgw?t=170) | Check a proposed change through MCP |
+| [3:02](https://youtu.be/FZsXEBIFBgw?t=182) | How LastCleared works |
+| [3:17](https://youtu.be/FZsXEBIFBgw?t=197) | Who makes the decision |
 
 ---
 
 ## Walk through it
 
-Every screenshot below comes from the real app on an Atlassian Cloud site with the fictional sample loaded. Nothing is mocked.
+Start in **Home**. Choose **Change characteristic** and search by name or unit. The solid line shows counted values. The dashed segment shows a proposal. Use **Walkthrough** to jump to each step. [See the demo after review](docs/images/ui-home.png), where the ledger already counts 15 seconds. A new 16-second draft is now a one-second step, with the same six-second total since clearance.
+
+<img src="docs/images/ui-choices.png" alt="Home with the searchable characteristic list open in Jira" width="920">
+
+The first comparison, expanded decisions, 15-second preview and dark theme use the app’s review component running the fictional sample locally with the original issue keys. The other Jira captures show the demo site after review. The Confluence page and Rovo answer come from the original run. Issue keys depend on the site.
 
 ### 1. The change is held, and the reason is in plain words
 
 The engineer records what changes: averaging time from 14 to 16 seconds. LastCleared shows the two numbers that matter, **this change (+2 s)** and **the total since clearance (+6 s)**, with the cleared value, the limit and the next step.
 
-<img src="docs/images/issue-panel-held.jpg" alt="Issue panel: Held, +2 s, +6 s, over the limit" width="850">
+<img src="docs/images/ui-held.png" alt="Fictional sample replay with a two-second step and a six-second total" width="900">
 
 ### 2. Earlier decisions reopen
 
 The new change pushed the total past the limit, so the decisions on A and B **reopen**. Each one shows the old reason, the total at that time, what is different now and which change caused it. A third decision (on the trend window) reopens for another reason: **its reasoning relied on the averaging time**, and C changes that.
 
-<img src="docs/images/issue-panel-reopened.jpg" alt="Reopened decisions with Reaffirm and Replace buttons" width="850">
+<img src="docs/images/ui-open.png" alt="Three earlier decisions with their original reasons" width="900">
 
 The reviewer must **Reaffirm** or **Replace** each decision that remains open, with a written reason. If an edit removes the cause, the review closes automatically. The new change stays held until every reopened decision is dealt with. A review adds an event and preserves the earlier decision and its rationale.
 
@@ -91,24 +95,21 @@ The reviewer must **Reaffirm** or **Replace** each decision that remains open, w
 
 The questions follow FDA's 2017 guidance on software changes, in our own words, with a link to the source. Every answer needs a short reason. "Not sure" is always allowed, and it holds the change. Results only **point toward** an outcome.
 
-<img src="docs/images/question-check.jpg" alt="FDA question check with Yes, No, Not sure and a reason for each" width="850">
+<img src="docs/images/ui-form.png" alt="Jira editor with the counted total, reasons entered and uncertainty option" width="900">
 
 ### 4. "What if?" before anyone writes code
 
-Ask what a possible value would do to the total. Nothing is saved. Here, 15 seconds would land exactly at the limit (+5 s), which counts as within it.
+Ask what a possible value would do to the total. Nothing is saved. Here, 15 seconds lands exactly at the limit (+5 s). The preview shows which reviews would lose their trigger. The dependency on averaging time still needs human review.
 
-<img src="docs/images/what-if.jpg" alt="What-if check: 15 s would make the total +5 s" width="850">
+<img src="docs/images/ui-limit.png" alt="15-second preview with two limit triggers removed and one review still open" width="900">
 
 ### 5. Fix the change, review it, decide
 
-The team edits C to 15 seconds. The total becomes **+5 s**. The limit reopens on A and B close on their own, and the history records why. Only the trend-window decision still needs a look. The reviewer reaffirms it, then records a decision on C.
+The team edits C to 15 seconds. The total becomes **+5 s**. The reviews for A and B close automatically, and the history records why. Only the trend-window decision still needs a look. The reviewer reaffirms it, then records a decision on C.
 
-<img src="docs/images/issue-panel-edited.jpg" alt="After editing C to 15 s: +1 s, total +5 s" width="850">
-<img src="docs/images/reaffirmed.jpg" alt="A and B closed on their own; the trend window decision reaffirmed with a reason" width="850">
+<img src="docs/images/ui-decisions.png" alt="Two closed reviews and the separate reaffirmation" width="900">
 
 ### 6. A decision record in Confluence, linked to the issue
-
-<img src="docs/images/issue-panel-documented.jpg" alt="Documented to file: nothing to do, this change can be released" width="850">
 
 When Confluence is configured, LastCleared attempts to create a linked record for each decision. If that fails, the decision remains saved in Jira’s LastCleared panel and the reviewer can retry. LastCleared checks the record later. It warns if someone **edited** or **deleted** it, and it can recreate a deleted record.
 
@@ -116,22 +117,21 @@ When Confluence is configured, LastCleared attempts to create a linked record fo
 
 ### 7. The ledger: every change, in order, against the limits
 
-<img src="docs/images/ledger.jpg" alt="Ledger chart: the waiting change crosses the upper limit" width="850">
+<img src="docs/images/ui-ledger.png" alt="Ledger after review with 15 seconds counted and a separate draft" width="900">
 
-Choose a device and characteristic. The ledger counts documented changes, imported or manually entered past changes, and changes marked as shipped without a decision. Drafts and withdrawn changes do not count. The chart shows waiting changes separately. Before C is documented, the sample ledger is at +4 s and C would take it to +6 s. Reversals bring the total back down and stay visible.
+Choose a device and characteristic. The ledger counts documented changes, imported or manually entered past changes, and changes marked as shipped without a decision. Drafts and withdrawn changes do not count. The chart distinguishes proposals from counted values. The capture shows 15 seconds counted after review and a later draft of 16 seconds. Before C is documented, the sample ledger is at +4 s and C would take it to +6 s. Reversals bring the total back down and stay visible.
 
 ### 8. Releases: checked separately **and** together
 
 Pick a Jira release or a label. LastCleared checks the Jira issues you can see individually and together. The optional workflow rule checks the single issue being transitioned. In the fictional sample, the release starts with seven blockers. Once C is documented, three remain for the alarm, library upgrade and unassessed exercise change.
 
-<img src="docs/images/releases-blocked.jpg" alt="Release blocked by 7 problems" width="850">
-<img src="docs/images/releases-after.jpg" alt="After the review, C is Ready and 3 problems remain" width="850">
+<img src="docs/images/ui-results.png" alt="Four ready issues and three release blockers" width="900">
 
 ### 9. Missed work, found through Teamwork Graph
 
 LastCleared looks for work connected to an assessed change that nobody assessed: parent, child, blocking and linked issues, pull requests and deployments. Jira issue links are a labelled backup. Every result says **Found**, **None found** or **Could not check**, and where it came from. An empty result is never shown as "nothing missed".
 
-<img src="docs/images/missed-work.jpg" alt="Missed work: MOBL-77 found via Teamwork Graph and Jira links" width="850">
+<img src="docs/images/ui-graph.png" alt="MOBL-77 found by Teamwork Graph and Jira links" width="900">
 
 ### 10. Ask Rovo, get the same numbers as the screen
 
@@ -177,9 +177,9 @@ The same actions are available through `rovo:mcp`. An outside AI tool, signed in
 
 **Settings → Setup check** shows the available checks, recent trigger activity and setup steps. The workflow indicator reports a previous run. Confirm the rule on the intended transition. Check Rovo availability on the site and verify MCP activation in Connected apps.
 
-<img src="docs/images/setup-check.jpg" alt="Setup check: every part Ready or Optional, with a fix" width="850">
+<img src="docs/images/ui-setup.png" alt="Demo setup check with Rovo ready" width="900">
 
-<img src="docs/images/home-dark.jpg" alt="Home in dark theme" width="420"> <img src="docs/images/ledger-dark.jpg" alt="Ledger in dark theme" width="420">
+<img src="docs/images/ui-night.png" alt="Change review in dark mode, sample replay" width="900">
 
 ---
 
@@ -254,7 +254,7 @@ flowchart LR
 | Feature | What it does in LastCleared |
 |---|---|
 | `jira:issuePanel`, `jira:issueContext` | The context shows a summary. Open the panel to record, assess and review changes |
-| `jira:globalPage` | Home, Devices, Ledger, Reopened, Releases, Missed work, Reports, Settings |
+| `jira:globalPage` | Home, Devices, Ledger, Reopened, Releases, Missed work, Reports, Settings, Walkthrough |
 | `jira:workflowValidator` | Blocks a release step when a change is not ready, with a clear message |
 | `trigger` (issue events) | Re-checks a change when its issue changes |
 | `scheduledTrigger` | Daily check for changes shipped without a decision, waiting decisions and edited records; one Jira comment per new problem |
@@ -265,7 +265,7 @@ flowchart LR
 | `rovo:mcp` | The same actions for outside AI tools, off until a site admin turns them on |
 | Personal data reporting | Weekly report of stored account IDs; closed account IDs removed from reviewer settings and replaced in structured history fields |
 
-UI Kit only. No outside server, no external database, no paid AI key. The Forge CLI reports the app as eligible for **Runs on Atlassian**.
+Forge UI Kit hosts the Jira views. A bundled Frame renders the interactive chart and preview on Home and the issue panel. No outside server, no external database, no paid AI key. The Forge CLI reports the app as eligible for **Runs on Atlassian**.
 
 ---
 
@@ -351,10 +351,13 @@ Every request is checked on the backend. Hiding a button is never the only check
 
 ## Develop
 
+Build the Frame with **npm run build** before Forge lint or deployment. Run **npm run test:review** locally with Google Chrome installed to check the interactive preview at four widths and verify that it leaves storage unchanged.
+
 CI uses Node.js 22. The deployed Forge runtime is Node.js 24. Run Forge commands from the app root in PowerShell on Windows. Replace the example site with your development site. Only maintainers with Forge access can deploy this app.
 
 ```
 npm ci
+npm run build
 npm run lint
 npm run typecheck
 npm test
@@ -370,6 +373,7 @@ src/services    changes, decisions, releases, missed work, alerts, reports, setu
 src/platform    Jira, Confluence, Teamwork Graph
 src/resolvers   backend for the screens, with permission checks
 src/rovo        shared actions for the agent, skill and MCP
+review          chart, search and proposal preview bundled into resource/review
 src/frontend    issue panel, context summary and global page (UI Kit)
 src/sample      fictional sample data
 skills/         cumulative-change-review/SKILL.md

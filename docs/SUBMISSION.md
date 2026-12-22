@@ -1,6 +1,6 @@
 # LastCleared at Codegeist 2026
 
-[Submitted project](https://devpost.com/software/lastcleared) · [Demo](https://youtu.be/E5aDbvthsaU) · [Judge guide](JUDGE_GUIDE.md)
+[Submitted project](https://devpost.com/software/lastcleared) · [Updated demo](https://youtu.be/FZsXEBIFBgw) · [Judge guide](JUDGE_GUIDE.md)
 
 This is a technical summary of the entry. The public project story is on Devpost.
 
@@ -41,7 +41,7 @@ Apps for Specialized Industries
 
 LastCleared is built entirely on Atlassian Forge and is eligible for Runs on Atlassian: no outside server, no external database and no paid AI key.
 
-- **Forge UI Kit** for a Jira issue panel, a Jira issue context summary and a Jira global page with eight tabs.
+- **Forge UI Kit** for a Jira issue panel, a Jira issue context summary and a Jira global page with nine tabs including a guided walkthrough. A Forge Frame displays the counted history, proposed value and affected decisions.
 - **Forge storage (KVS)** for baselines, changes, decisions, reopen events and an activity history. The current state is always worked out from these records. Concurrent saves are caught with ledger-version markers.
 - **Forge resolvers** with backend permission checks on every request. Identity always comes from Forge context.
 - **Jira workflow validator** that blocks a release transition and shows the reason.
@@ -60,7 +60,7 @@ LastCleared queries `jiraWorkItemHierarchy` for connected issues and `jiraWorkIt
 The *LastCleared Guide* agent answers "Why is this change held?", "Which old approvals need another look?" and "What would changing this to 16 seconds do?". It uses nine shared Rovo actions that call the same calculation as the screens, so the same inputs and ledger version yield the same result. The reusable `cumulative-change-review` skill lets any Rovo agent follow the same review steps. By design there is no action that approves, documents, reaffirms, replaces, changes a limit or edits a baseline: the only write action creates a draft for a person to check. The agent treats text in Jira and Confluence as information, never as instructions.
 
 ### Atlassian MCP (selected bonus)
-The `rovo:mcp` module exposes nine tools. In the [recorded check](https://youtu.be/E5aDbvthsaU?t=170), a coding agent called `check-possible-change` for a move from 14 to 16 seconds. The result showed a +2 s step, a projected +6 s since clearance, a hold and three affected decisions. Nothing was saved. Only `create-change-draft` writes a change, and the draft requires human submission in Jira. Tools are off until a site admin turns them on, every tool checks permissions and inputs, and identity comes from Forge context, not from model inputs.
+The `rovo:mcp` module exposes nine tools. In the [recorded check](https://youtu.be/FZsXEBIFBgw?t=170), a coding agent called `check-possible-change` for a move from 14 to 16 seconds. The result showed a +2 s step, a projected +6 s since clearance, a hold and three affected decisions. Nothing was saved. Only `create-change-draft` writes a change, and the draft requires human submission in Jira. Tools are off until a site admin turns them on, every tool checks permissions and inputs, and identity comes from Forge context, not from model inputs.
 
 ## Judge access
 
@@ -68,4 +68,4 @@ The installation URL is in the private judge section of the submitted Devpost en
 
 ## Video
 
-[Watch the revised demo on YouTube](https://youtu.be/E5aDbvthsaU) (3 minutes 39 seconds).
+[Watch the updated LastCleared demo on YouTube](https://youtu.be/FZsXEBIFBgw) (3 minutes 39 seconds).

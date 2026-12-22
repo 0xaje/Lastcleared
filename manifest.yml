@@ -255,6 +255,8 @@ modules:
     - key: action-create-draft
       handler: index.createChangeDraft
 resources:
+  - key: change-review
+    path: resource/review
   - key: issue-panel
     path: src/frontend/issue-panel.tsx
   - key: issue-context

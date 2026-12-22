@@ -1,3 +1,4 @@
+import { ChoiceField, Measures } from './common';
 // Jira issue panel: record a change, see this change and the total since clearance,
 // answer the FDA question check, deal with reopened decisions and record a decision.
 import React, { useEffect, useState } from 'react';
@@ -5,6 +6,7 @@ import ForgeReconciler, {
   Box,
   Button,
   ErrorMessage,
+  Frame,
   Heading,
   Inline,
   Label,
@@ -12,7 +14,6 @@ import ForgeReconciler, {
   Lozenge,
   RadioGroup,
   SectionMessage,
-  Select,
   Spinner,
   Stack,
   Text,
@@ -65,6 +66,12 @@ function QuestionCheck({ questions, answers, setAnswers }: { questions: any; ans
         </Link>
         . Results only point toward an outcome. Every answer needs a short reason. “Not sure” is always allowed and holds the change.
       </Text>
+      <Inline alignBlock="center" space="space.100" shouldWrap>
+        <Lozenge appearance={visible.length && visible.every((q:any)=>get(q.id)?.reason?.trim())?'success':'inprogress'}>
+          {visible.filter((q:any)=>get(q.id)?.reason?.trim()).length} of {visible.length} reasons entered
+        </Lozenge>
+        <Text size="small">Questions update as you answer.</Text>
+      </Inline>
       {visible.map((q: any) => {
         const a = get(q.id);
         return (
@@ -105,7 +112,7 @@ function QuestionCheck({ questions, answers, setAnswers }: { questions: any; ans
 function ChangeForm({ data, editing, onDone, onCancel }: { data: any; editing?: any; onDone: () => void; onCancel: () => void }) {
   const options = (data.devices || []).flatMap((d: any) =>
     (d.characteristics || []).map((c: any) => ({
-      label: `${d.deviceName} — ${c.name}${c.unit ? ` (${c.unit})` : ''}`,
+      label: `${c.name} · ${d.deviceName}${c.unit ? ` (${c.unit})` : ''}`,
       value: `${d.baselineId}|${c.id}`,
     })),
   );
@@ -154,23 +161,24 @@ function ChangeForm({ data, editing, onDone, onCancel }: { data: any; editing?: 
           </SectionMessage>
         ) : null}
         <Label labelFor="characteristic">What changes</Label>
-        <Select
+        <ChoiceField
           inputId="characteristic"
           options={options}
           value={options.find((o: any) => o.value === selected)}
-          onChange={(o: any) => setSelected(o?.value)}
+          onChange={(o: any) => {setSelected(o?.value);setNewValue('');setError('')}}
           isDisabled={Boolean(editing)}
         />
-        {characteristic ? (
-          <Text size="small" color="color.text.subtle">
-            Cleared value {withUnit(characteristic.clearedValue, characteristic.unit)}. Current value {withUnit(startingValue, characteristic.unit)}. Total so far{' '}
-            {withUnit(characteristic.total, characteristic.unit)}.
-          </Text>
-        ) : null}
+        {characteristic ? <Measures items={[
+          ['Cleared',withUnit(characteristic.clearedValue,characteristic.unit)],
+          ['Starting value',withUnit(startingValue,characteristic.unit)],
+          ...(characteristic.kind==='number' ? [['Counted total',withUnit(characteristic.total,characteristic.unit)] as [string,string]] : [])
+        ]}/> : null}
         <Label labelFor="new-value">New value{characteristic?.unit ? ` (${characteristic.unit})` : ''}</Label>
         <Textfield id="new-value" value={newValue} onChange={(ev: any) => setNewValue(ev.target.value)} />
         <QuestionCheck questions={data.questions} answers={answers} setAnswers={setAnswers} />
-        <Label labelFor="evidence">Evidence (one per line: a Jira key, a Confluence page link or an https link)</Label>
+        <Heading as="h3" size="small">Supporting evidence</Heading>
+        <Label labelFor="evidence">References</Label>
+        <Text size="small" color="color.text.subtle">Add one Jira key, Confluence page or HTTPS link per line.</Text>
         <TextArea id="evidence" value={evidence} onChange={(ev: any) => setEvidence(ev.target.value)} />
         <Text size="small" color="color.text.subtle">
           {NO_PATIENT_DATA}
@@ -248,7 +256,7 @@ function RecordStatus({ decisions, records, canCreate, onChanged }: { decisions:
 
 function WhatIf({ devices }: { devices: any[] }) {
   const options = devices.flatMap((d: any) =>
-    (d.characteristics || []).map((c: any) => ({ label: `${d.deviceName} — ${c.name}${c.unit ? ` (${c.unit})` : ''}`, value: `${d.baselineId}|${c.id}` })),
+    (d.characteristics || []).map((c: any) => ({ label: `${c.name} · ${d.deviceName}${c.unit ? ` (${c.unit})` : ''}`, value: `${d.baselineId}|${c.id}` })),
   );
   const [open, setOpen] = useState(false);
   const [target, setTarget] = useState<string | undefined>(options[0]?.value);
@@ -274,7 +282,7 @@ function WhatIf({ devices }: { devices: any[] }) {
         <Inline space="space.100" alignBlock="end" shouldWrap>
           <Stack space="space.050">
             <Label labelFor="wi-char">Characteristic</Label>
-            <Select inputId="wi-char" options={options} value={options.find((o: any) => o.value === target)} onChange={(o: any) => { setTarget(o?.value); setResult(null); }} />
+            <ChoiceField inputId="wi-char" options={options} value={options.find((o: any) => o.value === target)} onChange={(o: any) => { setTarget(o?.value); setValue(''); setError(''); setResult(null); }} />
           </Stack>
           <Stack space="space.050">
             <Label labelFor="wi-value">Possible new value</Label>
@@ -544,6 +552,12 @@ function App() {
   return (
     <Stack space="space.200">
       {error ? <ErrorBox error={error} onRetry={load} /> : null}
+      <Inline space="space.100" alignBlock="center" shouldWrap>
+        <Heading as="h2" size="medium">Change review</Heading>
+        <Lozenge appearance="inprogress">{data.issueKey}</Lozenge>
+        <Button appearance="subtle" onClick={load}>Refresh</Button>
+      </Inline>
+      {!loading && active.some((v:any)=>v.assessment.kind==='number'||data.devices.some((d:any)=>d.baselineId===v.change.baselineId&&d.characteristics.some((c:any)=>c.id===v.change.characteristicId&&c.kind==='number'))) ? <Frame resource="change-review"/>:null}
       {active.map((v: any) => (
         <ChangeCard key={v.change.id} view={v} data={data} onChanged={load} />
       ))}

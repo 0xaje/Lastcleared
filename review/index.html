@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LastCleared change review</title>
+<link rel="stylesheet" href="./review.css">
+<script defer src="./app.js"></script>
+</head>
+<body>
+<div id="load" role="status">Reading the change ledger…</div>
+<button id="retry" hidden>Try again</button>
+<main hidden>
+<div class="heading row">
+<div><div class="device"><span id="device"></span><span id="sample" class="tag">Fictional sample</span></div>
+<h1 id="title"></h1></div>
+<div id="scope">
+<button type="button" id="choose" aria-expanded="false" aria-controls="options">Change characteristic <span aria-hidden="true">⌄</span></button>
+</div></div>
+<div id="options" class="panel" hidden>
+<label for="filter">Find a device or characteristic</label>
+<input type="search" id="filter" placeholder="Search by name or unit" autocomplete="off">
+<div id="choicesList"></div><p id="empty" hidden>No matches. Try a shorter name.</p></div>
+<div id="content" hidden>
+<div class="grid">
+<section class="panel plot">
+<div class="row"><h2>Change since clearance</h2><div class="meta"><span>Counted</span><span id="legend">Preview</span></div></div>
+<div class="metrics"><div><small>This change</small><div class="metric" id="step"></div></div><div><small>Proposed total</small><div class="metric accent" id="total"></div></div><div><small>Company limit</small><div class="metric" id="limit"></div></div></div>
+<svg class="chart" role="img" id="graph" aria-label="Change history"></svg>
+<p class="sub" id="caption"></p>
+</section>
+<section class="panel sim">
+<div><h2>What if you change the proposal?</h2><p class="sub" id="counted"></p></div>
+<div><div class="choice" id="choices"></div>
+<form><label for="value" id="unit">Proposed value</label><div class="flex"><input id="value" autocomplete="off" inputmode="decimal" maxlength="48" required><button class="btn" id="run">Preview</button></div></form></div>
+<div class="result" aria-live="polite"><b id="verdict"></b><p id="why"></p></div>
+<button id="next" aria-expanded="false" type="button">See next steps →</button>
+<p id="steps" hidden></p><div class="note">Preview only. Nothing is saved.</div></section>
+</div>
+<section class="panel reviews" id="reviews" hidden><div class="row top"><div><h2>Earlier decisions <span class="count" id="count"></span></h2><p class="sub" id="summary"></p></div><button class="link" id="expand">Expand all</button></div><div id="list"></div></section>
+</div>
+</main>
+</body></html>

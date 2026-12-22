@@ -30,3 +30,5 @@ Short record of important technical and product choices. Newest last.
 | 2026-12-21 | README, judge guide and Devpost text claim only what the code does | The Teamwork Graph write-up first listed queries the app does not call. It now names only `jiraWorkItemHierarchy` and `jiraWorkItemDevelopmentArtifacts`. |
 | 2026-12-22 | The release view checks all matching visible issues across Jira result pages. The workflow rule checks only the transitioning issue in scope. | A permitted transition does not establish readiness of an entire release. |
 | 2026-12-22 | Distinguish ledger values from proposals and drafts in the walkthrough. | C would move the total from +4 s to +6 s. The preview saves nothing. Creating a draft saves a record without changing the ledger. |
+| 2026-12-22 | Keep proposal previews in a bundled Forge Frame and reviewer actions in UI Kit. | The chart can respond to available width. The same calculation powers previews and saved assessments. A preview cannot close a review. |
+| 2026-12-22 | Show long choices as searchable, wrapping labels. | Reviewers can distinguish similarly named characteristics by device and unit before picking one. |
