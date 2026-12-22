@@ -16,6 +16,8 @@ it holds the proposal and **reopens earlier decisions for review.**
 ![Rovo agent, skill, MCP](https://img.shields.io/badge/Rovo-agent%20%C2%B7%20skill%20%C2%B7%20MCP-6554C0)
 ![Teamwork Graph](https://img.shields.io/badge/Teamwork%20Graph-API-36B37E)
 
+**[Try LastCleared in your browser — no login required](https://0xaje.github.io/Lastcleared/)**
+
 **[Codegeist submission](https://devpost.com/software/lastcleared)** · **[Demo video](#demo-video)** · **[The story in 30 seconds](#the-story-in-30-seconds)** · **[Try it in 5 minutes](#try-it-in-5-minutes)** · **[How it works](#how-it-works)** · **[What it will never do](#what-lastcleared-will-never-do)**
 
 <img src="docs/images/ui-held.png" alt="Fictional sample replay with a two-second step and a six-second total" width="900">
@@ -51,6 +53,8 @@ A change from 14 to 16 seconds is a two-second step. Against the cleared 10-seco
 In **Home**, scroll below the chart to **Review impact**. It counts submitted Jira issues and reopening events separately. Choose **Check linked work and release** for two live checks. Linked work covers the first page of visible source issues across devices. The release check uses the displayed project and label. Open the individual tabs for full results.
 
 ## Demo video
+
+Select **15 s** instead of **16 s**, then choose **Apply 15 s to the sample**. Two reviews close automatically. The third needs a person. The demo runs the LastCleared calculation engine with fictional Jira data in your tab. Reset or reload to start over. Live Atlassian integrations require the installed app.
 
 **[Watch the updated LastCleared demo on YouTube](https://youtu.be/NwxDsalrx04)** (under four minutes). You can [try the same scenario in Jira](docs/JUDGE_GUIDE.md).
 

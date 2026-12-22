@@ -1,6 +1,6 @@
 # LastCleared at Codegeist 2026
 
-[Submitted project](https://devpost.com/software/lastcleared) · [Updated demo](https://youtu.be/NwxDsalrx04) · [Judge guide](JUDGE_GUIDE.md)
+**[Try LastCleared in your browser — no login required](https://0xaje.github.io/Lastcleared/)** · [Submitted project](https://devpost.com/software/lastcleared) · [Updated demo](https://youtu.be/NwxDsalrx04) · [Judge guide](JUDGE_GUIDE.md)
 
 This is a technical summary of the entry. The public project story is on Devpost.
 
@@ -71,6 +71,8 @@ The *LastCleared Guide* agent answers "Why is this change held?", "Which old app
 The `rovo:mcp` module exposes nine tools. In the [recorded check](https://youtu.be/NwxDsalrx04?t=170), a coding agent called `check-possible-change` for a move from 14 to 16 seconds. The result showed a +2 s step, a projected +6 s since clearance, a hold and three affected decisions. Nothing was saved. Only `create-change-draft` writes a change, and the draft requires human submission in Jira. Tools are off until a site admin turns them on, every tool checks permissions and inputs, and identity comes from Forge context, not from model inputs.
 
 ## Judge access
+
+Select **15 s** instead of **16 s**, then choose **Apply 15 s to the sample**. Two reviews close automatically. The third needs a person. The demo runs the LastCleared calculation engine with fictional Jira data in your tab. Reset or reload to start over. Live Atlassian integrations require the installed app.
 
 The installation URL is in the private judge section of the submitted Devpost entry. Follow the [installation and test guide](JUDGE_GUIDE.md) to load the fictional sample in Jira Cloud. Confluence, Rovo, the workflow rule and MCP each have separate setup requirements.
 

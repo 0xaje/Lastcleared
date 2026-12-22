@@ -1,5 +1,11 @@
 # LastCleared: judge guide
 
+**[Try LastCleared in your browser — no login required](https://0xaje.github.io/Lastcleared/)**
+
+Select **15 s** instead of **16 s**, then choose **Apply 15 s to the sample**. Two reviews close automatically. The third needs a person. The demo runs the LastCleared calculation engine with fictional Jira data in your tab. Reset or reload to start over. Live Atlassian integrations require the installed app.
+
+## Test the installed Forge app
+
 A five-minute test with **fictional** sample data. No real device, company or patient data is used. Limits in the sample are example limits for the demo, not FDA numbers.
 
 [Watch the demo](https://youtu.be/NwxDsalrx04) or jump to the [review outcomes](https://youtu.be/NwxDsalrx04?t=197) and [public FDA comparisons](https://youtu.be/NwxDsalrx04?t=202).
