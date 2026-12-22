@@ -6,8 +6,8 @@ You are building apps designed to be installed into a single customer site. The 
 
 # Code Style
 
-You should write apps using vanilla, idiomatic JavaScript.
-You should use verbose commentary in the code. Your comments should be such that an intermediate level JavaScript developers with limited Forge experience to understand.
+This existing app uses strict TypeScript and TSX. Follow its existing module and UI Kit conventions.
+Explain non-obvious Forge constraints and review rules in comments for developers new to the platform.
 
 # Imports & Libraries
 
@@ -58,11 +58,11 @@ Entity properties allow apps to store key-value data against Jira entities (Comm
 Entity property CRUD is performed by calling the relevant entity property REST API (for example, the Issue Properties REST API in Jira for Issue Properties, or the Confluence Content Properties API in Confluence).
 You MUST use the REST API to access or update entity properties as there is NO dedicated client-side API exposed Forge apps to manage these properties.
 
-You may also use Forge SQL, Forge Key-Value Storage, or Forge Custom Entities to store data. These DO NOT have client-side APIs exposed to Forge UI contexts and Forge functions. Storage APIs must be called using .asApp() SDK methods from backend resolvers.
+You may also use Forge SQL, Forge Key-Value Storage, or Forge Custom Entities to store data. These DO NOT have client-side APIs exposed to Forge UI contexts and Forge functions. Use the backend storage adapter in `src/storage/forge-kv.ts`. It calls `@forge/kvs` directly. Product API calls use the appropriate Forge user or app context.
 
 # Forge CLI
 
-ALWAYS run `pwd` to generate the path to pass to the Forge CLI tool. NEVER use any other method to determine the current working directory.
+On Windows, run Forge commands only in PowerShell. Use `Get-Location` to confirm the app root before running the CLI.
 Every Forge command except `create`, `version`, and `login` MUST be run in the root directory of a valid Forge app. ALWAYS ensure you run other Forge commands (such as `deploy`, `install`, or `lint`) in the root directory of the Forge app.
 When a Forge CLI command fails, ALWAYS display the output indicating the failure.
 Use the `--help` flag to understand available commands.
@@ -72,14 +72,14 @@ Use the `--verbose` command to troubleshoot a failing command.
 
 # Deployments
 
-To deploy the app, use the command `deploy --non-interactive --e <environment-name>`
+To deploy the app, use the command `forge deploy --non-interactive -e <environment-name>`
 Use the development environment unless the user has specified otherwise.
 NEVER deploy with the --no-verify flag unless the user has requested that you do so.
 
 # Installation
 
-To install the app, use the command `install --non-interactive --site <site-url> --product <product-name> --environment <environment-name>`
-To upgrade an already installed app, use the command `install --non-interactive --upgrade --site <site-url> --product <product-name> --environment <environment-name>` (you only need to upgrade if you have change the apps scopes or permissions)
+To install the app, use the command `forge install --non-interactive --site <site-url> --product <product-name> --environment <environment-name>`
+To upgrade an already installed app, use the command `forge install --non-interactive --upgrade --site <site-url> --product <product-name> --environment <environment-name>` (check whether the deployment requires an installation upgrade, particularly after permission changes)
 
 # manifest.yml
 

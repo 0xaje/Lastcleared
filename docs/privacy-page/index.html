@@ -24,43 +24,34 @@ a{color:inherit}
 <body>
 <main>
 <h1>LastCleared privacy policy</h1>
-<p class="meta">Last updated 21 December 2026</p>
-<p class="lead">LastCleared keeps your data inside your own Atlassian site. It stores people only as Atlassian account IDs, never stores patient information, and sends nothing to any outside service.</p>
+<p class="meta">Last updated 22 December 2026</p>
+<h2>Where data lives</h2>
+<p>LastCleared runs on Atlassian Forge. Its application records use Forge storage for your installation. The app does not operate a separate application server or external database. Jira and Confluence content follows the permissions of the destination project or space.</p>
 
-<h2>What LastCleared is</h2>
-<p>LastCleared is an Atlassian Forge app for Jira and Confluence. It adds up every software change made to a medical device since its last FDA clearance and shows which earlier decisions need another look. A named person makes every decision.</p>
+<h2>What the app records</h2>
+<p>The app stores device baselines, characteristics, limits, changes, question answers, evidence links, reviewer decisions and reasons, reopened reviews, settings and activity history. It also stores links to published records and markers used for monitoring and comment deduplication.</p>
 
-<h2>Where your data lives</h2>
-<p>LastCleared runs entirely on Atlassian's Forge platform and is eligible for Atlassian's "Runs on Atlassian" program. It has no outside server, no external database and no third-party AI service. App data is kept in Forge storage for your site, in the same location as your Jira site.</p>
+<h2>People and free text</h2>
+<p>Structured identity fields use Atlassian account IDs. LastCleared looks up display names through Jira for screens and published records. Confluence pages can include reviewer and limit-owner names. Do not enter patient information or personal health data. Text entered in a reason, note or evidence field can be saved and reproduced in reports.</p>
 
-<h2>What LastCleared stores</h2>
-<ul>
-<li>Device baselines, characteristics and limits that your team enters.</li>
-<li>Changes recorded on Jira issues, question-check answers, evidence links, decisions and their reasons, reopened reviews and settings.</li>
-<li>An activity history of what was done and when.</li>
-<li>People, stored only as Atlassian account IDs. LastCleared does not store names, email addresses or other profile details. Names are read from Jira when a screen is shown.</li>
-</ul>
+<h2>How the app uses data</h2>
+<p>The app calculates changes since clearance and supports review, release checks and reporting. The ledger masks restricted issue keys but keeps numeric contributions in the calculation. Monitoring can post comments to Jira. When configured, Confluence can hold baselines, decision records and evidence summaries. Review the permissions on the destination space before publishing.</p>
 
-<h2>What LastCleared never stores</h2>
-<p>Patient information or any other health data about individuals. The app's screens tell users not to enter it.</p>
-
-<h2>How data is used</h2>
-<p>Only to show the running total since clearance, the state of each change, reopened decisions, release checks, records and reports to people on your site who are allowed to see them. LastCleared does not sell or share your data and does not use it to train AI models. The LastCleared Guide agent runs inside Atlassian Rovo under Atlassian's own terms.</p>
-
-<h2>Content the app writes to your site</h2>
-<p>When people ask it to, LastCleared writes decision records and evidence summaries to Confluence, links them to Jira issues, and posts one Jira comment for each new problem it finds. These stay on your site under your site's own permissions.</p>
+<h2>Optional agent access</h2>
+<p>Rovo and MCP actions use the signed-in user’s permissions. When a site admin enables MCP and a user connects an external client, that client can receive tool results such as issue details, totals and review reasons. Review the client’s data handling before connecting. A what-if check saves nothing. A user with issue edit permission can use the draft tool to save an unassessed change. LastCleared does not sell data or use it to train models.</p>
 
 <h2>Personal data reporting and erasure</h2>
-<p>Once a week LastCleared reports the account IDs it stores to Atlassian's personal data reporting service. When Atlassian reports that an account was closed, LastCleared replaces that account ID with <code>account-closed</code> everywhere it is stored.</p>
+<p>The scheduled job normally reports stored account IDs to Atlassian weekly. When Atlassian reports a closed account, the app removes it from the reviewer list and replaces its ID with account-closed in structured records, including decisions. This preserves the numbers and reasons. The process does not rewrite free text, published pages, Jira comments or copies held by external clients.</p>
 
 <h2>Logs</h2>
-<p>App logs contain error messages and counts only, never personal data or issue text.</p>
+<p>Operational logs include counts and error messages. Check diagnostic text for sensitive details before sharing logs.</p>
 
-<h2>Uninstalling</h2>
-<p>When the app is uninstalled, Atlassian soft-deletes its storage and destroys it after Atlassian's standard retention period. Jira comments, Confluence pages and sample issues the app created stay on your site until you remove them. Resetting the sample data before uninstalling removes the sample issues.</p>
+<h2>Reset and uninstall</h2>
+<p>Sample reset removes the sample records, including work attached to the sample device, and attempts to delete sample issues. Check failed deletions and remaining Confluence pages separately. Uninstalling does not remove Jira or Confluence content. Forge storage follows <a href="https://developer.atlassian.com/platform/forge/runtime-reference/storage-api/">Atlassian’s retention rules</a>.</p>
 
 <h2>Contact</h2>
-<p>For questions about this policy, use the support contact shown on the app's installation page.</p>
+<p>For questions about this policy, contact lastcleared.support@gmail.com.</p>
+
 </main>
 </body>
 </html>
