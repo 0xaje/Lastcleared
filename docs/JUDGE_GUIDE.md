@@ -2,6 +2,8 @@
 
 A five-minute test with **fictional** sample data. No real device, company or patient data is used. Limits in the sample are example limits for the demo, not FDA numbers.
 
+[Watch the demo](https://youtu.be/NwxDsalrx04) or jump to the [review outcomes](https://youtu.be/NwxDsalrx04?t=197) and [public FDA comparisons](https://youtu.be/NwxDsalrx04?t=202).
+
 ## What you need
 
 - A Jira Cloud site where you are a **site admin** (Jira admin is enough for everything after installing).

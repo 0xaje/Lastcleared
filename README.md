@@ -52,26 +52,29 @@ In **Home**, scroll below the chart to **Review impact**. It counts submitted Ji
 
 ## Demo video
 
-**[Watch the updated LastCleared demo on YouTube](https://youtu.be/FZsXEBIFBgw)** (3 minutes 39 seconds). You can [try the same scenario in Jira](docs/JUDGE_GUIDE.md).
+**[Watch the updated LastCleared demo on YouTube](https://youtu.be/NwxDsalrx04)** (under four minutes). You can [try the same scenario in Jira](docs/JUDGE_GUIDE.md).
 
 | Time | Scene |
 |---|---|
-| [0:00](https://youtu.be/FZsXEBIFBgw?t=0) | Three small changes |
-| [0:14](https://youtu.be/FZsXEBIFBgw?t=14) | The total crosses the company limit |
-| [0:28](https://youtu.be/FZsXEBIFBgw?t=28) | Jira holds C at +6 s |
-| [0:44](https://youtu.be/FZsXEBIFBgw?t=44) | Earlier decisions reopen |
-| [1:04](https://youtu.be/FZsXEBIFBgw?t=64) | The reviewer checks the guidance questions |
-| [1:20](https://youtu.be/FZsXEBIFBgw?t=80) | Preview 15 seconds without saving |
-| [1:31](https://youtu.be/FZsXEBIFBgw?t=91) | Edit C, review G and document C |
-| [1:45](https://youtu.be/FZsXEBIFBgw?t=105) | Open the Confluence decision record |
-| [1:58](https://youtu.be/FZsXEBIFBgw?t=118) | Trace the running total in the ledger |
-| [2:05](https://youtu.be/FZsXEBIFBgw?t=125) | C is ready, but three release blockers remain |
-| [2:18](https://youtu.be/FZsXEBIFBgw?t=138) | Jira blocks the move to Done |
-| [2:25](https://youtu.be/FZsXEBIFBgw?t=145) | Find missed work with Teamwork Graph |
-| [2:39](https://youtu.be/FZsXEBIFBgw?t=159) | Ask the Rovo agent |
-| [2:50](https://youtu.be/FZsXEBIFBgw?t=170) | Check a proposed change through MCP |
-| [3:02](https://youtu.be/FZsXEBIFBgw?t=182) | How LastCleared works |
-| [3:17](https://youtu.be/FZsXEBIFBgw?t=197) | Who makes the decision |
+| [0:00](https://youtu.be/NwxDsalrx04?t=0) | Three small changes |
+| [0:14](https://youtu.be/NwxDsalrx04?t=14) | The total crosses the company limit |
+| [0:28](https://youtu.be/NwxDsalrx04?t=28) | Jira holds C at +6 s |
+| [0:44](https://youtu.be/NwxDsalrx04?t=44) | Earlier decisions reopen |
+| [1:04](https://youtu.be/NwxDsalrx04?t=64) | The reviewer checks the guidance questions |
+| [1:20](https://youtu.be/NwxDsalrx04?t=80) | Preview 15 seconds without saving |
+| [1:31](https://youtu.be/NwxDsalrx04?t=91) | Edit C, review G and document C |
+| [1:45](https://youtu.be/NwxDsalrx04?t=105) | Open the Confluence decision record |
+| [1:58](https://youtu.be/NwxDsalrx04?t=118) | Trace the running total in the ledger |
+| [2:05](https://youtu.be/NwxDsalrx04?t=125) | C is ready, but three release blockers remain |
+| [2:18](https://youtu.be/NwxDsalrx04?t=138) | Jira blocks the move to Done |
+| [2:25](https://youtu.be/NwxDsalrx04?t=145) | Find missed work with Teamwork Graph |
+| [2:39](https://youtu.be/NwxDsalrx04?t=159) | Ask the Rovo agent |
+| [2:50](https://youtu.be/NwxDsalrx04?t=170) | Check a proposed change through MCP |
+| [3:02](https://youtu.be/NwxDsalrx04?t=182) | Forge architecture and 115 automated tests |
+| [3:17](https://youtu.be/NwxDsalrx04?t=197) | Review outcomes in the Jira demo |
+| [3:22](https://youtu.be/NwxDsalrx04?t=202) | Follow sensor wear across two FDA filings |
+| [3:30](https://youtu.be/NwxDsalrx04?t=210) | Check the [40 arithmetic comparisons](docs/evidence/) across five device families |
+| [3:35](https://youtu.be/NwxDsalrx04?t=215) | Who makes the decision |
 
 ---
 
@@ -309,7 +312,7 @@ FDA sources: [Deciding When to Submit a 510(k) for a Software Change to an Exist
 
 ## Tested
 
-The recorded demo shows the 106 tests at the time of filming. Four review-impact tests, a bounded calculation benchmark and four limit-message tests were added afterward.
+The 115 automated tests include review outcomes, a bounded calculation benchmark and limit messages. The [demo](https://youtu.be/NwxDsalrx04?t=197) shows two reviews closing automatically and one requiring a person.
 
 In a [historical replay of six FDA decisions](docs/fda/), LastCleared used the preceding clearance for each comparison after the initial De Novo baseline. All 19 numeric differences matched the source arithmetic. Four yes/no changes went to human review. The records did not expose internal company limits or approval histories.
 
