@@ -22,7 +22,7 @@ Apps for Specialized Industries
 **What LastCleared does.** LastCleared is a cumulative change ledger inside Jira that reopens earlier decisions. It compares every Jira change with the last cleared baseline, one by one and all together. When small changes add up past a limit the company has set, it holds the new change and reopens the earlier decisions that may no longer stand. Plain code does the arithmetic, and a qualified, named person makes every decision.
 
 - **Issue panel and issue summary:** record what a change does to a device characteristic, answer a plain-language FDA question check based on FDA's 2017 software-change guidance, and see *This change* and *Total since clearance* with the cleared value and limit.
-- **Reopened decisions:** when the total crosses a limit, when something an earlier decision relied on changes, or when the baseline is corrected, earlier decisions reopen. When an edit removes the cause, the review closes automatically. A reviewer reaffirms or replaces each remaining decision with a reason. The original reasoning stays in the history.
+- **Reopened decisions:** when the total crosses a limit, when something an earlier decision relied on changes, or when the baseline is corrected, earlier decisions reopen. In the sample, editing C to 15 seconds closes both limit reviews automatically. The trend-display dependency still requires a reviewer. A reviewer reaffirms or replaces each remaining decision with a reason. The original reasoning stays in the history.
 - **Ledger:** every counted change with its step and running total, a chart against the limits, and exactly which changes each total includes.
 - **Versioned baselines:** company-owned limits with an owner, reason and date, sensitivity types that always go to a person, past changes by hand or CSV import, and a new baseline version after each new clearance.
 - **Decisions and Confluence records:** document to file, new 510(k) likely, or more evidence needed, recorded in LastCleared. When Confluence is configured, the app creates a linked page and checks for later edits or deletion. A failed page write can be retried.
@@ -47,7 +47,7 @@ In a separate [replay across five more device families](evidence/), all 40 field
 
 ## How it uses Forge (technology requirement)
 
-LastCleared is built entirely on Atlassian Forge and is eligible for Runs on Atlassian: no outside server, no external database and no paid AI key.
+The installed app runs entirely on Atlassian Forge and is eligible for Runs on Atlassian. It requires no external application server, external database or paid AI key. The optional browser demo is a standalone HTML file hosted on GitHub Pages.
 
 - **Forge UI Kit** for a Jira issue panel, a Jira issue context summary and a Jira global page with nine tabs including a guided walkthrough. A Forge Frame displays the counted history, proposed value and affected decisions.
 - **Forge storage (KVS)** for baselines, changes, decisions, reopen events and an activity history. The current state is always worked out from these records. Concurrent saves are caught with ledger-version markers.

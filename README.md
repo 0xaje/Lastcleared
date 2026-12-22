@@ -52,9 +52,15 @@ A change from 14 to 16 seconds is a two-second step. Against the cleared 10-seco
 
 In **Home**, scroll below the chart to **Review impact**. It counts submitted Jira issues and reopening events separately. Choose **Check linked work and release** for two live checks. Linked work covers the first page of visible source issues across devices. The release check uses the displayed project and label. Open the individual tabs for full results.
 
-## Demo video
+## Interactive browser demo
+
+[Open the sample without signing in](https://0xaje.github.io/Lastcleared/).
 
 Select **15 s** instead of **16 s**, then choose **Apply 15 s to the sample**. Two reviews close automatically. The third needs a person. The demo runs the LastCleared calculation engine with fictional Jira data in your tab. Reset or reload to start over. Live Atlassian integrations require the installed app.
+
+The separate [gh-pages branch](https://github.com/0xaje/Lastcleared/tree/gh-pages) serves the standalone demo. Its **Impact** tab shows the fictional review history. **FDA evidence** uses public records. The installed Forge app runs independently of this site.
+
+## Demo video
 
 **[Watch the updated LastCleared demo on YouTube](https://youtu.be/NwxDsalrx04)** (under four minutes). You can [try the same scenario in Jira](docs/JUDGE_GUIDE.md).
 
@@ -213,7 +219,7 @@ LastCleared is built for small and mid-size companies that sell 510(k)-cleared s
 
 Judges can find the installation link in the private **Additional info** section of the Devpost entry. See the [judge guide](docs/JUDGE_GUIDE.md) for setup and expected results.
 
-1. Install LastCleared on your site. You need to be a site admin.
+1. A site admin installs LastCleared. A Jira admin loads the sample. If reviewers are already configured, ask a named reviewer to make the decisions.
 2. In Jira, open **Apps → LastCleared → Settings → Fictional sample data**. Pick an empty software or business project where you can create issues, then select **Load sample data**. This creates seven Jira issues.
 3. Open held change C. If Rovo is available, ask **LastCleared Guide** why C is held before editing it.
 4. Inspect A, B and G under **Reopened**. Leave them open.
@@ -341,6 +347,10 @@ In a separate [replay across five more device families](docs/evidence/), all 40 
 
 ## Permissions and privacy
 
+**Browser demo.** GitHub Pages serves the public HTML file. The demo keeps your edits and review reasons in memory in the current tab. Reloading or resetting clears the sample edits. Use fictional information only. The demo does not connect to your Jira site or send your entries to Forge.
+
+**Installed Forge app.** These permissions apply to the installed app.
+
 | Scope | Why |
 |---|---|
 | `storage:app` | Store baselines, changes, decisions and history |
@@ -360,7 +370,7 @@ Every request is checked on the backend. Hiding a button is never the only check
 | Baselines, limits, decisions, reopened reviews | Named reviewers (Jira admins until reviewers are named) |
 | Settings, sample data | Jira admins |
 
-- **Stored:** baselines, changes, answers, decisions and reasons, reopen events, settings and activity history. People are stored as Atlassian **account IDs** only.
+- **Stored:** baselines, changes, answers, decisions and reasons, reopen events, settings and activity history. Structured identity fields store Atlassian **account IDs**. Confluence records can include display names.
 - **Patient data:** Do not enter patient information in reasons, evidence or other free-text fields.
 - **Logs:** Operational counts and error messages. See [data handling and optional MCP access](docs/PRIVACY.md).
 - **Uninstalling:** Forge storage follows [Atlassian’s retention rules](https://developer.atlassian.com/platform/forge/runtime-reference/storage-api/). Uninstalling leaves Jira and Confluence content on the site. Review the [cleanup steps](docs/JUDGE_GUIDE.md#cleanup) first.

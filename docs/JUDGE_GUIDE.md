@@ -4,6 +4,8 @@
 
 Select **15 s** instead of **16 s**, then choose **Apply 15 s to the sample**. Two reviews close automatically. The third needs a person. The demo runs the LastCleared calculation engine with fictional Jira data in your tab. Reset or reload to start over. Live Atlassian integrations require the installed app.
 
+Open **Impact** to see the two automatic closures and the remaining review. Use a fictional reason if you choose to reaffirm it. **FDA evidence** lets you inspect the 40 public comparisons separately. Browser edits never affect your Jira site.
+
 ## Test the installed Forge app
 
 A five-minute test with **fictional** sample data. No real device, company or patient data is used. Limits in the sample are example limits for the demo, not FDA numbers.
@@ -12,7 +14,7 @@ A five-minute test with **fictional** sample data. No real device, company or pa
 
 ## What you need
 
-- A Jira Cloud site where you are a **site admin** (Jira admin is enough for everything after installing).
+- A **site admin** to install the app and a **Jira admin** to load the sample. A site admin must also enable MCP if you want to test it.
 - An empty Jira software or business project where you can create seven issues. Use a software project for the release example. Jira admins act as reviewers until named reviewers are configured. If the site already has reviewers, ask one to do the decision steps.
 - Optional Confluence on the same site for linked records and published summaries. You can still save decisions without it.
 - Optional: Rovo turned on, for the agent.
@@ -66,6 +68,8 @@ If Confluence is configured, open the page created when you recorded the decisio
 Open the **Missed work** tab and choose **Check for missed work**. Change F's issue is linked to an assessed change but has no assessment. If there are several pages, use **Next** to check each page. The linked issue appears as **Found**, with where the result came from: Teamwork Graph, or Jira issue links as a labelled backup. Check each source. If Teamwork Graph cannot answer, Jira links may still return a result. **None found** applies only to the visible results on that page. **Could not check** means the check could not establish a result.
 
 ### 7. Ask the Rovo agent (optional)
+For the original hold, ask before editing C. After C is documented at 15 s, the same 16 s preview adds 1 s to the counted value and still totals +6 s since clearance.
+
 Open **Rovo Chat**, choose the agent **LastCleared Guide**, and ask:
 - "What is the current status of MOBL-xx?" (use change C's issue key)
 - "Which old approvals need another look?"
