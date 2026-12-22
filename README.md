@@ -46,25 +46,26 @@ Most tools ask *"Is this change okay?"* LastCleared also asks ***"Are the decisi
 
 ## Demo video
 
-**Demo length is 3 minutes 37 seconds.** The video is awaiting publication. You can [try the same scenario in Jira](docs/JUDGE_GUIDE.md).
+**[Watch the LastCleared demo on YouTube](https://youtu.be/E5aDbvthsaU)** (3 minutes 39 seconds). You can [try the same scenario in Jira](docs/JUDGE_GUIDE.md).
 
 | Time | Scene |
 |---|---|
-| 0:00 | Three small changes |
-| 0:14 | The total crosses the company limit |
-| 0:28 | Jira holds C at +6 s |
-| 0:44 | Earlier decisions reopen |
-| 1:04 | The reviewer checks the guidance questions |
-| 1:20 | Preview 15 seconds without saving |
-| 1:31 | Edit C, review G and document C |
-| 1:45 | Open the Confluence decision record |
-| 1:58 | Trace the running total in the ledger |
-| 2:05 | C is ready, but three release blockers remain |
-| 2:23 | Find missed work with Teamwork Graph |
-| 2:36 | Ask the Rovo agent |
-| 2:48 | Check a proposed change through MCP |
-| 3:00 | How LastCleared works |
-| 3:15 | Who makes the decision |
+| [0:00](https://youtu.be/E5aDbvthsaU?t=0) | Three small changes |
+| [0:14](https://youtu.be/E5aDbvthsaU?t=14) | The total crosses the company limit |
+| [0:28](https://youtu.be/E5aDbvthsaU?t=28) | Jira holds C at +6 s |
+| [0:44](https://youtu.be/E5aDbvthsaU?t=44) | Earlier decisions reopen |
+| [1:04](https://youtu.be/E5aDbvthsaU?t=64) | The reviewer checks the guidance questions |
+| [1:20](https://youtu.be/E5aDbvthsaU?t=80) | Preview 15 seconds without saving |
+| [1:31](https://youtu.be/E5aDbvthsaU?t=91) | Edit C, review G and document C |
+| [1:45](https://youtu.be/E5aDbvthsaU?t=105) | Open the Confluence decision record |
+| [1:58](https://youtu.be/E5aDbvthsaU?t=118) | Trace the running total in the ledger |
+| [2:05](https://youtu.be/E5aDbvthsaU?t=125) | C is ready, but three release blockers remain |
+| [2:18](https://youtu.be/E5aDbvthsaU?t=138) | Jira blocks the move to Done |
+| [2:25](https://youtu.be/E5aDbvthsaU?t=145) | Find missed work with Teamwork Graph |
+| [2:39](https://youtu.be/E5aDbvthsaU?t=159) | Ask the Rovo agent |
+| [2:50](https://youtu.be/E5aDbvthsaU?t=170) | Check a proposed change through MCP |
+| [3:02](https://youtu.be/E5aDbvthsaU?t=182) | How LastCleared works |
+| [3:17](https://youtu.be/E5aDbvthsaU?t=197) | Who makes the decision |
 
 ---
 

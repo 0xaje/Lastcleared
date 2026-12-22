@@ -67,4 +67,4 @@ Created 21 December 2026. Never select "Generate new link" in the developer cons
 See `docs/JUDGE_GUIDE.md`. In short: install as a site admin, open **Apps > LastCleared > Settings**, choose a software project and **Load sample data**, then follow the five-minute test. The workflow rule and MCP are optional and need an admin. Everything else works without them.
 
 ## Video
-(Paste the public YouTube link here. Under 5 minutes.)
+https://youtu.be/E5aDbvthsaU
