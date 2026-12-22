@@ -183,14 +183,20 @@ function ReviewForm({ item, canResolve, onDone }: { item: any; canResolve: boole
   const [error, setError] = useState('');
   const e = item.event;
 
+  function resetDraft() {
+    setMode('none');
+    setReason('');
+    setOutcome('more_evidence');
+    setError('');
+  }
+
   async function submit() {
     setBusy(true);
     setError('');
     const r = await call('resolveReopen', { eventId: e.id, expectedVersion: item.reviewVersion, result: mode, reason, newOutcome: mode === 'replaced' ? outcome : undefined });
     setBusy(false);
     if (!r.ok) return setError(r.error);
-    setMode('none');
-    setReason('');
+    resetDraft();
     onDone();
   }
 
@@ -257,7 +263,7 @@ function ReviewForm({ item, canResolve, onDone }: { item: any; canResolve: boole
               <Button appearance="primary" isDisabled={busy || reason.trim().length < MIN_REASON_LENGTH} onClick={submit}>
                 {mode === 'reaffirmed' ? 'Record reaffirmation' : 'Record replacement'}
               </Button>
-              <Button appearance="subtle" onClick={() => setMode('none')}>
+              <Button appearance="subtle" isDisabled={busy} onClick={resetDraft}>
                 Cancel
               </Button>
             </Inline>

@@ -39,7 +39,7 @@ Apps for Specialized Industries
 
 ## Evidence and limitations
 
-See the [worked medical device example](IMPACT.md) for the FDA guidance, fictional limits, measured results and test procedure. The video shows 115 automated tests. The suite now includes 123 after eight review-integrity checks were added.
+See the [worked medical device example](IMPACT.md) for the FDA guidance, fictional limits, measured results and test procedure. The video shows 115 automated tests. The suite now includes 124, including a check that cancelling a review clears the draft.
 
 In a [historical replay of six FDA decisions](fda/), LastCleared used the preceding clearance for each comparison after the initial De Novo baseline. All 19 numeric differences matched the source arithmetic. Four yes/no changes went to human review. The records did not expose internal company limits or approval histories.
 
@@ -57,7 +57,7 @@ The installed app runs entirely on Atlassian Forge and is eligible for Runs on A
 - **Jira and Confluence REST APIs** for issues, releases, links, comments and decision records.
 - **Teamwork Graph API** for missed work, with Jira issue links as a labelled backup.
 - **Rovo agent, Rovo skill, nine Rovo actions and `rovo:mcp`**, all sharing one action layer.
-- One pure TypeScript calculation core, with no Forge imports and exact decimal arithmetic, used by every screen, trigger, validator, agent action and MCP tool. 123 automated tests.
+- One pure TypeScript calculation core, with no Forge imports and exact decimal arithmetic, used by every screen, trigger, validator, agent action and MCP tool. 124 automated tests.
 
 ## Integration details
 
