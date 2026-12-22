@@ -12,7 +12,7 @@ import {
   QUESTION_SET_VERSION,
   QUESTION_SOURCE_URL,
 } from '../core/questions';
-import { baselineChangeReopens, checkResolve, planReopens, reopensToCarry, reopensToClose } from '../core/reopen';
+import { baselineChangeReopens, checkResolve, planReopens, reviewVersion, reopensToCarry, reopensToClose } from '../core/reopen';
 import type {
   ActivityEvent,
   AnswerValue,
@@ -267,6 +267,7 @@ export class LastClearedService {
     }
     return {
       event: e,
+      reviewVersion: reviewVersion(e),
       decision: decision ?? null,
       decisionIssueKey: decided?.issueKey ?? null,
       decisionChange: decided
@@ -365,9 +366,45 @@ export class LastClearedService {
     const ops: TxOp[] = [{ type: 'set', key: K.change(change.id), value: change }];
     ops.push(...this.reopenOps(after, change));
     ops.push(Repo.activityOp(this.activity(existing ? 'change.edited' : 'change.created', change.id, existing, change)));
-    await transactChunked(this.repo.kv, ops);
+    await this.commitChange(s, change.id, ops);
     const fresh = await this.repo.snapshot();
     return this.changeView(fresh, change);
+  }
+
+  // KVS query snapshots can lag. Serialize edits, withdrawals and review answers
+  // on the same proposal, then check the existing records by key before writing.
+  private async withReviewGuard<T>(scope: string, work: () => Promise<T>): Promise<T> {
+    const kv = this.repo.kv;
+    const key = 'review-guard:' + scope;
+    const owner = this.newId();
+    // A crashed resolver cannot hold this guard indefinitely. Normal exits release it immediately.
+    if (!(await kv.create(key, owner, 120))) {
+      throw new UserError('Another reviewer is saving. Refresh before trying again.', 'conflict');
+    }
+    try {
+      return await work();
+    } finally {
+      if (await kv.get<string>(key) === owner) await kv.delete(key);
+    }
+  }
+
+  private async commitChange(snapshot: Snapshot, id: string, ops: TxOp[]) {
+    const prior = snapshot.changes.find(c => c.id === id);
+    if (!prior) return transactChunked(this.repo.kv, ops);
+    await this.withReviewGuard('change:' + id, async () => {
+      const latest = await this.repo.kv.get<Change>(K.change(id));
+      if (!latest || latest.revision !== prior.revision || latest.lifecycle !== prior.lifecycle) {
+        throw new UserError('The proposal changed. Refresh and review it again.', 'conflict');
+      }
+      const open = snapshot.reopens.filter(e => e.causedByChangeId === id && !e.result);
+      for (const expected of open) {
+        const actual = await this.repo.kv.get<ReopenEvent>(K.reopen(expected.id));
+        if (!actual || actual.result || reviewVersion(actual) !== reviewVersion(expected)) {
+          throw new UserError('An earlier review changed. Refresh before editing.', 'conflict');
+        }
+      }
+      await transactChunked(this.repo.kv, ops);
+    });
   }
 
   /** New reopen events this change causes, and open ones it no longer causes. */
@@ -436,7 +473,7 @@ export class LastClearedService {
     const after: Snapshot = { ...s, changes: s.changes.map((c) => (c.id === change.id ? updated : c)) };
     const ops: TxOp[] = [{ type: 'set', key: K.change(change.id), value: updated }, ...this.reopenOps(after, updated)];
     ops.push(Repo.activityOp(this.activity('change.withdrawn', change.id, { lifecycle: change.lifecycle }, { lifecycle: 'withdrawn', reason: why })));
-    await transactChunked(this.repo.kv, ops);
+    await this.commitChange(s, change.id, ops);
     return this.changeView(await this.repo.snapshot(), updated);
   }
 
@@ -522,12 +559,15 @@ export class LastClearedService {
     return { decision, view: await this.changeView(fresh, change) };
   }
 
-  async resolveReopen(input: { eventId: string; result: 'reaffirmed' | 'replaced'; reason: string; newOutcome?: Outcome }) {
+  async resolveReopen(input: { eventId: string; expectedVersion: string; result: 'reaffirmed' | 'replaced'; reason: string; newOutcome?: Outcome }) {
     const s = await this.repo.snapshot();
     await this.requireReviewer(s.settings);
     const event = s.reopens.find((e) => e.id === input.eventId);
     if (!event) throw new UserError('That review was not found. Refresh the page.', 'not_found');
     const reason = cleanText(input.reason, 'Reason', { required: true });
+    if (input.expectedVersion !== reviewVersion(event)) {
+      throw new UserError('This review changed. Refresh and check the new proposal before deciding.', 'conflict');
+    }
     const check = checkResolve({ event, result: input.result, reason, reviewerAccountId: this.actor.accountId, now: this.now() });
     if (!check.ok) throw new UserError(check.error);
     const now = this.now();
@@ -546,7 +586,9 @@ export class LastClearedService {
         outcome: input.newOutcome,
         reason,
         reliesOnCharacteristicIds: old.reliesOnCharacteristicIds,
-        totalAtDecision: event.totalAtOpen ?? old.totalAtDecision,
+        // A dependency event holds the triggering total (e.g. +5 seconds).
+        // The reviewed decision belongs to its own measurement (e.g. +30 minutes).
+        totalAtDecision: event.cause === 'reasoning_affected' ? old.totalAtDecision : event.totalAtOpen ?? old.totalAtDecision,
         reviewerAccountId: this.actor.accountId,
         decidedAt: now,
         replacesDecisionId: effectiveDecision(change.id, s.decisions)?.id ?? old.id,
@@ -558,7 +600,21 @@ export class LastClearedService {
     } else {
       ops.push(Repo.activityOp(this.activity('decision.reaffirmed', event.decisionChangeId, undefined, updated)));
     }
-    await transactChunked(this.repo.kv, ops);
+    const scope = event.causedByChangeId ? 'change:' + event.causedByChangeId : 'event:' + event.id;
+    await this.withReviewGuard(scope, async () => {
+      const live = await this.repo.kv.get<ReopenEvent>(K.reopen(event.id));
+      if (!live || live.result || reviewVersion(live) !== input.expectedVersion) {
+        throw new UserError('This review changed or was already resolved. Refresh to see the latest result.', 'conflict');
+      }
+      if (event.causedByChangeId) {
+        const trigger = await this.repo.kv.get<Change>(K.change(event.causedByChangeId));
+        if (!trigger || trigger.lifecycle !== 'submitted' || trigger.revision !== event.causedByChangeRevision) {
+          throw new UserError('The proposal changed. Refresh and review it again.', 'conflict');
+        }
+      }
+      // The answer, optional replacement and activity history must commit together.
+      await this.repo.kv.transact(ops);
+    });
     return { ...this.reopenView(await this.repo.snapshot(), updated), replacementDecisionId };
   }
 

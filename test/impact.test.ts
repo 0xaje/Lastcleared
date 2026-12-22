@@ -49,7 +49,7 @@ it('tracks the actual sample edit and reaffirmation across snapshots', async () 
     newValue:'15',startingValue:c.startingValue,ledgerVersion,answers:c.answers,submit:true});
   const h = await s.home();
   expect(h.impact).toMatchObject({reopened:3,open:1,autoClosed:2,reviewed:0});
-  await s.resolveReopen({eventId:h.reopened[0].event.id,result:'reaffirmed',reason:'Display interval unchanged.'});
+  await s.resolveReopen({eventId:h.reopened[0].event.id,expectedVersion:h.reopened[0].reviewVersion,result:'reaffirmed',reason:'Display interval unchanged.'});
   const impact = (await s.home()).impact;
   expect(impact).toMatchObject({reopened:3,open:0,autoClosed:2,reviewed:1});
   expect(impact.closedKeys).toHaveLength(2);

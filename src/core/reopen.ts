@@ -3,7 +3,14 @@
 
 import type { Assessment } from './calculate';
 import type { Baseline, Change, Decision, ReopenEvent, ReopenResult } from './types';
+import { MIN_REASON_LENGTH } from './decisions';
 import { effectiveDecision } from './ledger';
+
+// The event ID survives a proposal edit. Bind responses to what the reviewer saw.
+export function reviewVersion(e: ReopenEvent): string {
+  return JSON.stringify([e.id, e.openedAt, e.decisionId, e.causedByChangeId,
+    e.causedByChangeRevision, e.causedByBaselineRevision, e.cause, e.totalAtOpen]);
+}
 
 export interface NewReopen {
   decisionId: string;
@@ -160,8 +167,8 @@ export type ResolveCheck = { ok: true } | { ok: false; error: string };
 export function checkResolve(input: ResolveInput): ResolveCheck {
   if (input.event.result !== undefined) return { ok: false, error: 'This review was already dealt with.' };
   if (!input.reviewerAccountId) return { ok: false, error: 'A named reviewer is required.' };
-  if (!input.reason || input.reason.trim().length < 10) {
-    return { ok: false, error: 'Write a reason of at least 10 characters.' };
+  if (!input.reason || input.reason.trim().length < MIN_REASON_LENGTH) {
+    return { ok: false, error: `Write a reason of at least ${MIN_REASON_LENGTH} characters.` };
   }
   if (input.result !== 'reaffirmed' && input.result !== 'replaced') {
     return { ok: false, error: 'Choose Reaffirm or Replace.' };

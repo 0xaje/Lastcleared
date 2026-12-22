@@ -4,12 +4,12 @@
 
 ### Three small changes. Together, they crossed the limit.
 
-A cumulative change ledger inside Jira for teams that build FDA-cleared medical software.
-It compares proposed changes with the last cleared version. When the total crosses a company limit,
-it holds the proposal and **reopens earlier decisions for review.**
+**When software changes, which earlier approvals can you still rely on?**
+
+LastCleared compares Jira changes with the last cleared medical device. When the total exceeds a company limit, it holds the proposal and reopens earlier decisions for review. It also flags decisions on other features when a reviewer recorded a dependency on the changed value.
 
 [![CI](https://github.com/0xaje/Lastcleared/actions/workflows/ci.yml/badge.svg)](https://github.com/0xaje/Lastcleared/actions/workflows/ci.yml)
-![115 tests](https://img.shields.io/badge/tests-115%20passing-2ea44f)
+![123 tests](https://img.shields.io/badge/tests-123%20passing-2ea44f)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 ![Runs on Atlassian](https://img.shields.io/badge/Runs%20on%20Atlassian-eligible-0052CC)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
@@ -45,6 +45,17 @@ Most tools ask *"Is this change okay?"* LastCleared also asks ***"Are the decisi
 > The sample device, its numbers and its limits are fictional. Limits belong to the company, with an owner and a written reason. The FDA does not set them.
 
 ---
+
+## Why one review stays open
+
+The fictional heart monitor starts at 10 seconds. Each of three changes adds 2 seconds. The third proposal takes the total to +6 seconds against a company limit of +5. A reviewer then edits the proposal from 16 to 15 seconds.
+
+| Earlier decision | Why it reopened | After the edit |
+| --- | --- | --- |
+| A and B, the first two averaging changes | The total crossed the company limit | Both close automatically at +5 seconds |
+| G, the trend display | Its reviewer recorded a dependency on averaging time | Stays open because 15 seconds still differs from the prior 14 seconds |
+
+G changed a display window from 60 to 90 **minutes**. Its own total stays +30 minutes. The +5 **seconds** belongs to the averaging change that triggered the review. A named reviewer records why G can stand or replaces the decision.
 
 ## Evidence for reviewers
 
@@ -322,13 +333,13 @@ FDA sources: [Deciding When to Submit a 510(k) for a Software Change to an Exist
 
 ## Tested
 
-The 115 automated tests include review outcomes, a bounded calculation benchmark and limit messages. The [demo](https://youtu.be/NwxDsalrx04?t=197) shows two reviews closing automatically and one requiring a person.
+The video shows the original 115 tests. Eight further tests cover replacement totals, review conflicts, retries and reason validation. The 123 automated tests include review outcomes, a bounded calculation benchmark and limit messages. The [demo](https://youtu.be/NwxDsalrx04?t=197) shows two reviews closing automatically and one requiring a person.
 
 In a [historical replay of six FDA decisions](docs/fda/), LastCleared used the preceding clearance for each comparison after the initial De Novo baseline. All 19 numeric differences matched the source arithmetic. Four yes/no changes went to human review. The records did not expose internal company limits or approval histories.
 
 In a separate [replay across five more device families](docs/evidence/), all 40 field comparisons matched the expected arithmetic. Eight values changed and 32 stayed the same. In 14 comparisons, the engine correctly excluded entries from older baseline versions. [View the report and FDA sources](docs/evidence/LastCleared-evidence.pdf).
 
-- **115 automated tests** (`npm test`) cover:
+- **123 automated tests** (`npm test`) cover:
   - every calculation case, including 0.1 + 0.2, exactly at the limit, mismatched units, an out-of-date starting value, two saves at once, withdrawn and replaced changes, and new baseline versions
   - every path through the question check
   - every way a decision reopens, closes or must not repeat

@@ -173,7 +173,7 @@ describe('release view and workflow rule', () => {
     expect(c.errorMessage).toMatch(/LastCleared: .*DEV-3/);
     expect((await validateIssueForRelease(snap, s.repo, KEY.A, 'DEV', 'now')).result).toBe(false);
     const reopenA = snap.reopens.find((e) => e.decisionChangeId === 'sample-change-A' && e.result === undefined)!;
-    await s.resolveReopen({ eventId: reopenA.id, result: 'reaffirmed', reason: 'Still within the intended use; tested again.' });
+    await s.resolveReopen({ eventId: reopenA.id, expectedVersion: s.reopenView(snap, reopenA).reviewVersion, result: 'reaffirmed', reason: 'Still within the intended use; tested again.' });
     snap = await s.repo.snapshot();
     expect((await validateIssueForRelease(snap, s.repo, KEY.A, 'DEV', 'now')).result).toBe(true);
   });

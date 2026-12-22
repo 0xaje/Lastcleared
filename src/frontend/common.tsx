@@ -18,6 +18,7 @@ import {
   TextArea,
   xcss,
 } from '@forge/react';
+import { MIN_REASON_LENGTH } from '../core/decisions';
 import { invoke } from '@forge/bridge';
 import {
   limitSummary,
@@ -171,6 +172,10 @@ export function Assessment({ view }: { view: any }) {
 }
 
 export function ReopenCard({ item, canResolve, onDone }: { item: any; canResolve: boolean; onDone: () => void }) {
+  return <ReviewForm key={item.reviewVersion} item={item} canResolve={canResolve} onDone={onDone} />;
+}
+
+function ReviewForm({ item, canResolve, onDone }: { item: any; canResolve: boolean; onDone: () => void }) {
   const [mode, setMode] = useState<'none' | 'reaffirmed' | 'replaced'>('none');
   const [reason, setReason] = useState('');
   const [outcome, setOutcome] = useState<string>('more_evidence');
@@ -181,7 +186,7 @@ export function ReopenCard({ item, canResolve, onDone }: { item: any; canResolve
   async function submit() {
     setBusy(true);
     setError('');
-    const r = await call('resolveReopen', { eventId: e.id, result: mode, reason, newOutcome: mode === 'replaced' ? outcome : undefined });
+    const r = await call('resolveReopen', { eventId: e.id, expectedVersion: item.reviewVersion, result: mode, reason, newOutcome: mode === 'replaced' ? outcome : undefined });
     setBusy(false);
     if (!r.ok) return setError(r.error);
     setMode('none');
@@ -244,12 +249,12 @@ export function ReopenCard({ item, canResolve, onDone }: { item: any; canResolve
               </Stack>
             ) : null}
             <Label labelFor={`reason-${e.id}`}>
-              Reason for {mode === 'reaffirmed' ? 'reaffirming' : 'replacing'} (required)
+              Reason for {mode === 'reaffirmed' ? 'reaffirming' : 'replacing'} (at least {MIN_REASON_LENGTH} characters)
             </Label>
             <TextArea id={`reason-${e.id}`} value={reason} onChange={(ev: any) => setReason(ev.target.value)} />
             {error ? <ErrorMessage>{error}</ErrorMessage> : null}
             <Inline space="space.100">
-              <Button appearance="primary" isDisabled={busy} onClick={submit}>
+              <Button appearance="primary" isDisabled={busy || reason.trim().length < MIN_REASON_LENGTH} onClick={submit}>
                 {mode === 'reaffirmed' ? 'Record reaffirmation' : 'Record replacement'}
               </Button>
               <Button appearance="subtle" onClick={() => setMode('none')}>

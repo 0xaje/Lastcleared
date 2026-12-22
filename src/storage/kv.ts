@@ -12,7 +12,7 @@ export interface Kv {
   get<T>(key: string): Promise<T | undefined>;
   set<T>(key: string, value: T): Promise<void>;
   /** Creates the key only if it does not exist. Returns false if it already existed. */
-  create<T>(key: string, value: T): Promise<boolean>;
+  create<T>(key: string, value: T, ttlSeconds?: number): Promise<boolean>;
   delete(key: string): Promise<void>;
   list<T>(prefix: string): Promise<KvEntry<T>[]>;
   /** All-or-nothing write of up to 25 operations, each key used once. */

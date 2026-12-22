@@ -12,9 +12,12 @@ export class ForgeKv implements Kv {
     await kvs.set(key, value);
   }
 
-  async create<T>(key: string, value: T): Promise<boolean> {
+  async create<T>(key: string, value: T, ttlSeconds?: number): Promise<boolean> {
     try {
-      await kvs.set(key, value, { keyPolicy: 'FAIL_IF_EXISTS' });
+      await kvs.set(key, value, {
+        keyPolicy: 'FAIL_IF_EXISTS',
+        ...(ttlSeconds ? { ttl: { unit: 'SECONDS' as const, value: ttlSeconds } } : {}),
+      });
       return true;
     } catch (error) {
       // The key already exists. Confirm, so a network error is not mistaken for a conflict.

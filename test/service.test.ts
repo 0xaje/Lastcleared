@@ -130,7 +130,7 @@ describe('the A, B, C story through the services', () => {
     await s.recordDecision({ changeId: bb.change.id, outcome: 'document_to_file', reason: 'Within limit, tested.' });
     const c = await mk('DEV-3', '14', '16');
     for (const r of c.reopensCaused) {
-      await s.resolveReopen({ eventId: r.event.id, result: 'reaffirmed', reason: 'Reviewed again with the new total.' });
+      await s.resolveReopen({ eventId: r.event.id, expectedVersion: r.reviewVersion, result: 'reaffirmed', reason: 'Reviewed again with the new total.' });
     }
     const done = await s.recordDecision({ changeId: c.change.id, outcome: 'document_to_file', reason: 'Total +6 reviewed, justified by clinical testing.' });
     expect(done.view.assessment.state).toBe('documented_to_file');
@@ -223,7 +223,7 @@ describe('editing the held sample change C to 15 s', () => {
 
     const decision = { changeId: c.id, outcome: 'document_to_file' as const, reason: 'The total is within the example limit at 15 seconds.' };
     await expect(s.recordDecision(decision)).rejects.toThrow(/reopened/);
-    await s.resolveReopen({ eventId: open[0].event.id, result: 'reaffirmed', reason: 'Trend display is unaffected at 15 s.' });
+    await s.resolveReopen({ eventId: open[0].event.id, expectedVersion: open[0].reviewVersion, result: 'reaffirmed', reason: 'Trend display is unaffected at 15 s.' });
     const after = await s.changeView(await s.repo.snapshot(), (await s.repo.snapshot()).changes.find((x) => x.id === c.id)!);
     expect(after.assessment.state).toBe('ready_for_decision');
     expect((await s.recordDecision(decision)).view.assessment.state).toBe('documented_to_file');

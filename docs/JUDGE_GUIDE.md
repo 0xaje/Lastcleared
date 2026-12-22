@@ -4,7 +4,7 @@
 
 Select **15 s** instead of **16 s**, then choose **Apply 15 s to the sample**. Two reviews close automatically. The third needs a person. The demo runs the LastCleared calculation engine with fictional Jira data in your tab. Reset or reload to start over. Live Atlassian integrations require the installed app.
 
-Open **Impact** to see the two automatic closures and the remaining review. Use a fictional reason if you choose to reaffirm it. **FDA evidence** lets you inspect the 40 public comparisons separately. Browser edits never affect your Jira site.
+Open **Impact** to see the two automatic closures and the remaining review. Use a fictional reason of at least 10 characters, excluding leading and trailing spaces, if you choose to reaffirm it. **FDA evidence** lets you inspect the 40 public comparisons separately. Browser edits never affect your Jira site.
 
 ## Test the installed Forge app
 
@@ -52,14 +52,18 @@ To reproduce the original hold, try the optional workflow rule, Rovo explanation
 
 Change G (trend window) is reopened in a different way: its reviewer said the decision relied on the averaging time, and change C changed that.
 
+**What to look for.** G changed the trend window from 60 to 90 minutes. Its reviewer explicitly recorded a dependency on the averaging time. The +30 minutes belongs to G. The +6 seconds that triggered its review belongs to C.
+
 ### 4. Change C to 15 seconds
 In **Home**, choose **Change characteristic** and search for **Heart-rate averaging time** if needed. Select **15 s · Limit** in the preview, or enter **15** and choose **Preview**. Expand **Earlier decisions** to compare the two removed limit triggers with the remaining dependency. The preview saves nothing. This is a projected total of +5 s. The ledger remains at 14 seconds until C is documented.
 
 1. In the panel on change C, choose **Edit change** and set the new value to **15**, then choose **Submit for assessment**.
 2. The total becomes **+5 s**, exactly at the limit, which is within it. The reopened decisions on A and B close, and the history says why.
-3. In **Reopened**, find the trend-window decision (G). Use the issue key assigned on your site. Choose **Reaffirm** and give a reason such as "The trend window only displays history. The revised averaging time stays within the example limit and does not change the display interval."
+3. In **Reopened**, find the trend-window decision (G). Use the issue key assigned on your site. Choose **Reaffirm** and enter at least 10 characters explaining your decision. For example, "The trend window only displays history. The revised averaging time stays within the example limit and does not change the display interval."
 4. Return to C, choose **Record decision** and pick **Document to file**. A sample reason is "At 15 seconds the total is +5 seconds, within the example limit. We reviewed the trend display dependency."
 5. Run the same label check again. C is ready. Three issues still block the release, covering the alarm (D), library upgrade (E) and unassessed exercise change (F).
+
+If another reviewer resolves the review or a proposal edit changes the review while your form is open, refresh and read the latest details before deciding. **Replace** records a new decision. Use **Reaffirm** for this walkthrough to preserve the original decision.
 
 ### 5. See the Confluence record (optional)
 If Confluence is configured, open the page created when you recorded the decision. If creation failed, use **Create Confluence record** in the panel to retry. The Jira decision stays saved. It is marked as fictional sample data, shows the numbers and the reopened decisions, and is linked from the Jira issue. **Reports > Check records** detects if the page is later edited or deleted.
