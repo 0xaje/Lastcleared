@@ -9,7 +9,7 @@ It compares proposed changes with the last cleared version. When the total cross
 it holds the proposal and **reopens earlier decisions for review.**
 
 [![CI](https://github.com/0xaje/Lastcleared/actions/workflows/ci.yml/badge.svg)](https://github.com/0xaje/Lastcleared/actions/workflows/ci.yml)
-![106 tests](https://img.shields.io/badge/tests-106%20passing-2ea44f)
+![111 tests](https://img.shields.io/badge/tests-111%20passing-2ea44f)
 ![Atlassian Forge](https://img.shields.io/badge/Atlassian-Forge-0052CC)
 ![Runs on Atlassian](https://img.shields.io/badge/Runs%20on%20Atlassian-eligible-0052CC)
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6)
@@ -43,6 +43,12 @@ Most tools ask *"Is this change okay?"* LastCleared also asks ***"Are the decisi
 > The sample device, its numbers and its limits are fictional. Limits belong to the company, with an owner and a written reason. The FDA does not set them.
 
 ---
+
+## Evidence for reviewers
+
+A change from 14 to 16 seconds is a two-second step. Against the cleared 10-second baseline it is a six-second increase. The fictional company allows five seconds. In the [worked case and benchmark](docs/IMPACT.md), the team revises the proposal to 15 seconds. Two reviews close automatically. A separate dependency still needs a human decision.
+
+In **Home**, scroll below the chart to **Review impact**. It counts submitted Jira issues and reopening events separately. Choose **Check linked work and release** for two live checks. Linked work covers the first page of visible source issues across devices. The release check uses the displayed project and label. Open the individual tabs for full results.
 
 ## Demo video
 
@@ -303,7 +309,9 @@ FDA sources: [Deciding When to Submit a 510(k) for a Software Change to an Exist
 
 ## Tested
 
-- **106 automated tests** (`npm test`) cover:
+The recorded demo shows the 106 tests at the time of filming. Four review-impact tests and a bounded calculation benchmark were added afterward.
+
+- **111 automated tests** (`npm test`) cover:
   - every calculation case, including 0.1 + 0.2, exactly at the limit, mismatched units, an out-of-date starting value, two saves at once, withdrawn and replaced changes, and new baseline versions
   - every path through the question check
   - every way a decision reopens, closes or must not repeat

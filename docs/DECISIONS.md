@@ -32,3 +32,4 @@ Short record of important technical and product choices. Newest last.
 | 2026-12-22 | Distinguish ledger values from proposals and drafts in the walkthrough. | C would move the total from +4 s to +6 s. The preview saves nothing. Creating a draft saves a record without changing the ledger. |
 | 2026-12-22 | Keep proposal previews in a bundled Forge Frame and reviewer actions in UI Kit. | The chart can respond to available width. The same calculation powers previews and saved assessments. A preview cannot close a review. |
 | 2026-12-22 | Show long choices as searchable, wrapping labels. | Reviewers can distinguish similarly named characteristics by device and unit before picking one. |
+| 2026-12-22 | Count historical review events separately from on-demand checks. | A closed review remains part of history. Previewing a value cannot change those counts. An unavailable link check must remain distinguishable from zero findings. |

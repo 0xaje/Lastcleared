@@ -28,6 +28,7 @@ import type {
 } from '../core/types';
 import type { JiraPort } from '../platform/ports';
 import { transactChunked, type TxOp } from '../storage/kv';
+import { reviewImpact } from '../core/impact';
 import { K, Repo, type NotDeviceChange, type Settings, type Snapshot } from '../storage/repo';
 
 export class UserError extends Error {
@@ -630,6 +631,7 @@ export class LastClearedService {
   }
 
   async home() {
+    const checkedAt = this.now();
     const s = await this.repo.snapshot();
     const visible = await this.visibleChanges(s);
     const visibleIds = new Set(visible.map((c) => c.id));
@@ -660,6 +662,7 @@ export class LastClearedService {
       .map((e) => this.reopenView(s, e));
     return {
       ...(await this.roles()),
+      impact: { ...reviewImpact(visible, s.reopens), checkedAt },
       hasBaseline: s.baselines.length > 0,
       sampleLoaded: s.baselines.some((b) => b.isSample),
       held,

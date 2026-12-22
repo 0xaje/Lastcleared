@@ -26,6 +26,8 @@ A five-minute test with **fictional** sample data. No real device, company or pa
 
 The story: changes A (10 to 12 s) and B (12 to 14 s) were each documented to file. Change C (14 to 16 s) is only +2 s on its own, but the total since clearance is +6 s, past the +5 s limit. So C is held, **and A and B reopen**, because the reasoning behind them assumed a smaller total.
 
+**Optional check on Home.** Scroll below the preview to **Review impact**. On a fresh sample with full visibility, expect six submitted Jira issues and three open review events. **Check linked work and release** runs two independent checks. Verify the project and label before scanning. See [the worked case](IMPACT.md) for the later state after decisions have been recorded. Counts vary with permissions, existing records and the stage of the review.
+
 ### 2. See why change C is held
 1. On **Home**, scroll to **Held changes** and select the issue for change C, *Steadier heart-rate display in paediatric mode*.
 2. In the issue's right-hand column, expand **LastCleared** for a short summary.

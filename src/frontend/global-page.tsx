@@ -1,3 +1,4 @@
+import { ImpactCard } from './impact';
 import { ChoiceField } from './common';
 // LastCleared global page: what needs attention, devices and baselines, the ledger,
 // reopened decisions and settings.
@@ -200,6 +201,7 @@ function HomeTab({ data, reload, goTo }: { data: any; reload: () => void; goTo: 
   return (
     <Stack space="space.300">
       {data.devices.some((d:any)=>d.characteristics.some((c:any)=>c.kind==='number')) ? <Frame resource="change-review" /> : null}
+      {data.impact ? <ImpactCard stats={data.impact} goTo={goTo} /> : null}
       <Inline space="space.150" alignBlock="center" spread="space-between" shouldWrap>
         <Heading as="h3" size="medium">Review queue</Heading>
         <Button onClick={()=>goTo(8)}>Open walkthrough</Button>

@@ -1,0 +1,82 @@
+# When a two-second edit changes three earlier reviews
+
+A quality reviewer needs to answer two questions before release. How far has the device moved from its cleared version? Which decisions still rely on assumptions that changed?
+
+## Why compare with clearance?
+
+For a device with a prior 510(k) clearance, the FDA discusses a risk-based comparison with the appropriate original device and consideration of changes in combination. See the [October 2017 software guidance](https://www.fda.gov/regulatory-information/search-fda-guidance-documents/deciding-when-submit-510k-software-change-existing-device), [guiding principle 7](https://www.fda.gov/media/99785/download#page=11) and the [FDA webinar discussion, page 39](https://www.fda.gov/media/109450/download#page=39).
+
+The following monitor, tickets and five-second company limit are fictional. The FDA does not prescribe this example limit. LastCleared helps organize evidence for qualified reviewers. It cannot decide clinical safety, regulatory compliance or whether a submission is required.
+
+## Follow a decision
+
+| Stage | What the reviewer sees | Why it matters |
+|---|---|---|
+| Cleared at 10 seconds | Documented changes take the averaging window to 12 and then 14 seconds. | The counted increase is four seconds. |
+| Proposed at 16 seconds | A two-second step would put the device six seconds above clearance. | Two decisions relied on the lower total. A third relied on the averaging time itself. |
+| Preview at 15 seconds | The projected total is exactly +5. The ledger stays at 14 seconds. | Previewing cannot close reviews or record decisions. |
+| Submit the edit | Two limit triggers disappear. The trend-window review stays open. | The reviewer can focus on the dependency and inspect why the other reviews closed. |
+| Reaffirm and document | The counted value becomes 15 seconds. Three other issues still block the sample release. | A documented ticket alone cannot establish release readiness. |
+
+The [service test](../test/service.test.ts) reproduces the edit, the rejected premature decision, the reaffirmation and the subsequent release check in memory. The [impact tests](../test/impact.test.ts) check reopening counts and visibility. The live demo already had the completed review history. No live approvals were rewritten for the benchmark.
+
+## Could a small last step conceal a crossing?
+
+The [executable comparison](../test/cumulative-benchmark.test.ts) enumerates every ordered triple of steps from −3, −2, −1, +1, +2 and +3 seconds. The first two changes are documented. Twelve of the 216 histories already crossed the fictional ±5 limit before the final step, so we exclude them. Of the remaining 204, 156 reverse direction at least once.
+
+| Final total relative to clearance | Cases | LastCleared limit flags |
+|---|---:|---:|
+| Above +5 | 14 | 14 |
+| Below −5 | 14 | 14 |
+| Exactly +5 or −5 | 16 | 0 |
+| Strictly inside | 160 | 0 |
+
+The calculation matched independent integer arithmetic in all 204 cases. A rule comparing only the last step to five flags none by construction. This deliberately narrow comparison illustrates what cumulative history adds. It is not a comparison with professional reviewers or a measure of real-world error rates. All other assessment answers were held constant.
+
+To reproduce, run `npm ci`, then `npm test -- test/cumulative-benchmark.test.ts test/impact.test.ts test/service.test.ts`. Inspect the printed counts and assertions. These tests use no live site.
+
+## What a reviewer can retrieve in Jira
+
+![Live Jira impact card with six submitted issues, three completed reviews, one linked finding and three blockers](images/review-impact.png)
+
+On 22 December 2026, one automated browser operator reviewed the existing seven fictional tickets MOBL-72 through MOBL-78 using one signed-in account on the Forge development site. The checks below used the same data. The screenshot shows a separate verification at normal zoom.
+
+| Question | Evidence observed |
+|---|---|
+| What counts now? | The chart starts at 10 seconds and reaches 15 through MOBL-72, 73 and 74. A later 16-second draft is excluded. |
+| Which reviews changed? | MOBL-72 and MOBL-73 closed automatically. A person reaffirmed MOBL-78. No earlier review remained open. |
+| What escaped assessment? | MOBL-77, linked to MOBL-74. Both Jira and Teamwork Graph identified the link in the detailed runs. |
+| Which issues block the release? | MOBL-75 and MOBL-76 were held. MOBL-77 was unassessed. Four other issues were ready. |
+| Can I check the records? | Reports returned two matching Confluence records for MOBL-72 and MOBL-74. Both routes used the same records check. |
+
+### Native Jira observation
+
+I opened the seven known issue URLs in order, stopping when the correct issue, sample label and Activity area appeared. I inspected the visible text without expanding additional panels or waiting for all embedded apps. The pages exposed two decision links and two hold notices generated by LastCleared. I could not establish the complete review history, counted total, linked assessment status, full release result or both record versions from those observations alone.
+
+The seven successful navigations took 38.801 seconds of automation time. One timeout and two address-bar failures added 38.960 seconds. These pages already contained LastCleared evidence. This was an incomplete retrieval exercise, so it cannot provide a human manual-review baseline or a speedup against Jira.
+
+### Matched comparison inside LastCleared
+
+The follow-up comparison asked whether the dashboard reduces navigation for the same five answers. Each run started on fully loaded Home with the same chart. The quality check required matching issue keys, review outcomes, blockers, the linked finding and both record matches. Full justifications and link provenance still require the detail views.
+
+- **Detailed tabs, eight clicks.** Reopened → All history, Releases → Check release, Missed work → Check for missed work, Reports → Check records.
+- **Dashboard, three clicks.** Read the chart and visible review outcomes, choose Check linked work and release, then Reports → Check records. The two live queries run concurrently.
+
+| Pair | First route | Detailed tabs | Dashboard |
+|---|---|---:|---:|
+| 1 | Detailed tabs | 17.985 s | 9.840 s |
+| 2 | Dashboard | 15.996 s | 11.311 s |
+| 3 | Detailed tabs | 19.005 s | 11.112 s |
+| **Median** | | **17.985 s** | **11.112 s** |
+
+All six completed routes agreed on the five answers. The most directly reproducible result is **five fewer clicks** for this sample with its default release label. Additional scrolling, choosing another project, paging or reading detailed reasons would change the work required.
+
+**Method and limits.** Chrome on Windows, development build 5.15.0, project MOBL, label `lastcleared-sample`. Browser zoom was 33% for both timed routes to fit the controls without scrolling. I summed clock intervals from the start of each group of UI actions through the first accessibility read confirming its result. This includes browser automation, network and UI inspection overhead. Loading Home, resets between runs and human reading time are excluded. Three pairs on one account cannot establish expected customer time savings, approval quality or safety improvements.
+
+**Exceptions.** The [observation log](benchmark-observations.csv) includes native attempts, exploratory runs on 5.14.0, two incomplete 5.15.0 pilots, the three complete pairs and separate scope checks. One pilot timed out expecting a specific graph source even though Jira returned the correct link. Other attempts hit off-screen controls. I accepted either valid link source and repeated both routes at a fixed zoom. A detailed scan in pair two reported an unavailable source elsewhere. The target ticket was still found via both sources. A label with no matching tickets triggered a no-match warning, so a check waiting for the normal results button timed out. Restoring the sample scope returned the blockers and a partial coverage warning.
+
+**To repeat.** Use an isolated sample and follow the [judge guide](JUDGE_GUIDE.md) through the decision on C. Match the displayed project and release label. Compare the two routes in the order above, waiting for results at each step. Log actual keys, coverage gaps and failures. Issue numbers, permissions, linked records and timings vary by site. The live check covers one page of linked-work sources, separate from release scope. Counts of review events can include repeated reviews of one decision. The key lists show examples only.
+
+## Next validation
+
+Ask independent quality reviewers to trace why a decision reopened, identify the records that still need attention and explain a release hold. Counterbalance the order using equivalent cases. Measure correct answers, missed dependencies and completion time before claiming operational savings.

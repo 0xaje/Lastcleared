@@ -1,0 +1,51 @@
+phase,route,action,elapsed_ms,result
+native,Jira,MOBL-72,6452,linked decision
+native,Jira,MOBL-73,4730,loaded
+native,Jira,MOBL-74,35058,timeout on previous issue
+native,Jira,MOBL-74,4270,linked decision
+native,Jira,MOBL-75,7176,hold message
+native,Jira,MOBL-76,1314,address not ready
+native,Jira,MOBL-76,5211,hold message
+native,Jira,MOBL-77,2588,address not ready
+native,Jira,MOBL-77,5701,loaded
+native,Jira,MOBL-78,5261,loaded
+pilot-5.14,Dashboard,Home,23708,ready
+pilot-5.14,Dashboard,combined,10899,one linked finding and three blockers
+pilot-5.14,Dashboard,Reports,2077,offscreen tab
+pilot-5.14,Dashboard,Reports,4003,offscreen tab
+pilot-5.14,Dashboard,Reports,1266,offscreen tab
+pilot-5.14,Dashboard,Reports,5878,two matches
+pilot-5.14,Tabs,Home,11683,ready
+pilot-5.14,Tabs,Reopened,3771,two closed one reaffirmed
+pilot-5.14,Tabs,Releases,4593,three blocked
+pilot-5.14,Tabs,Missed work,6810,one linked issue
+pilot-5.14,Tabs,Reports,2376,two matches
+pilot-5.14,Dashboard,extra warm scan,9525,one linked finding and three blockers
+pilot-5.15a,Tabs,Reopened,4101,two closed one reaffirmed
+pilot-5.15a,Tabs,Releases,3834,three blocked
+pilot-5.15a,Tabs,Missed work,30025,wait timed out on source wording despite Jira-only result
+pilot-5.15b,Tabs,Reopened,3366,two closed one reaffirmed
+pilot-5.15b,Tabs,Releases,5257,three blocked
+pilot-5.15b,Tabs,Missed work,6988,linked issue
+pilot-5.15b,Tabs,Reports,3636,two matches
+pilot-5.15b,Dashboard,combined,1043,offscreen control
+pair1,Tabs,Reopened,3500,two closed one reaffirmed
+pair1,Tabs,Releases,4398,three blocked
+pair1,Tabs,Missed work,6945,one linked issue
+pair1,Tabs,Reports,3142,two matches
+pair1,Dashboard,combined,7113,one linked issue and three blockers
+pair1,Dashboard,Reports,2727,two matches
+pair2,Dashboard,combined,7542,one linked issue and three blockers
+pair2,Dashboard,Reports,3769,two matches
+pair2,Tabs,Reopened,2955,two closed one reaffirmed
+pair2,Tabs,Releases,3833,three blocked
+pair2,Tabs,Missed work,6707,one linked issue with partial source coverage
+pair2,Tabs,Reports,2501,two matches
+pair3,Tabs,Reopened,3474,two closed one reaffirmed
+pair3,Tabs,Releases,5006,three blocked
+pair3,Tabs,Missed work,6884,one linked issue
+pair3,Tabs,Reports,3641,two matches
+pair3,Dashboard,combined,7253,one linked issue and three blockers
+pair3,Dashboard,Reports,3859,two matches
+scope,Dashboard,no-match label,30046,expected warning observed but timer waited for release results control
+scope,Dashboard,restored label,5930,three blockers and one linked issue with partial source warning
